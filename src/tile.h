@@ -1,7 +1,14 @@
-#ifndef TILE.H
+#ifndef TILE_H
 #define TILE_H
 
 #include "entity.h"
+
+enum class TileType {
+    WATER,
+    FOREST,
+    PLAYABLE,
+    TOWN
+};
 
 class Tile {
 public:
@@ -13,18 +20,17 @@ public:
     int getQ() const;
     int getR() const;
 
+    void setOwner(int owner);
+    void setTown(bool isTown);
+
 private:
     TileType type_;
     Entity entity_;
     int color_;
     int q_;
-    int r_; 
-};
-
-enum class TileType {
-    WATER,
-    FOREST,
-    PLAYABLE
+    int r_;
+    int player_id_;
+    bool is_town_;
 };
 
 #endif

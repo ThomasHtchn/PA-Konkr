@@ -13,8 +13,8 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2_IMAGE REQUIRED SDL2_image)
 
 # Add source files
-add_executable(${PROJECT_NAME} "")
-target_sources(${PROJECT_NAME} PRIVATE src/test.cpp)
+file(GLOB SOURCES "src/*.cpp")
+add_executable(${PROJECT_NAME} ${SOURCES})
 
 # Link SDL2
 target_include_directories(konkr PRIVATE 
