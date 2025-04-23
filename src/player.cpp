@@ -1,0 +1,21 @@
+#include "player.h"
+#include <algorithm>
+
+Player::Player(int id, int color, int startingMoney)
+  : id_(id), color_(color), money_(startingMoney)
+{}
+
+Player::~Player() = default;
+
+int Player::getId() const { return id_; }
+int Player::getColor() const { return color_; }
+int Player::getMoney() const { return money_; }
+
+int Player::setMoney(int money) {
+    if (money < 0) {
+        money_ = 0;
+    } else {
+        money_ = std::min(money, 99999);
+    }
+    return money_;
+}
