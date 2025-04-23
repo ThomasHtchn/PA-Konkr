@@ -1,0 +1,99 @@
+#include "renderer.h"
+
+#include <cmath>
+#include <iostream>
+
+Renderer::Renderer(int screenWidth, int screenHeight): 
+    window_(nullptr), sdlRenderer_(nullptr), screenWidth_(screenWidth), screenHeight_(screenHeight) {}
+
+Renderer::~Renderer(){
+    cleanup();
+}
+
+bool Renderer::init(){
+    if(SDL_Init(SDL_INIT_VIDEO) < 0){
+        std::cerr << "SDL Init failed: " << SDL_GetError() << std::endl;
+        return false;
+    }
+
+    window_ = SDL_CreateWindow("Konkr Map", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                               screenWidth_, screenHeight_, SDL_WINDOW_SHOWN);
+
+    if(!window_){
+        std::cerr << "Window creation failed: " << SDL_GetError() << std::endl;
+        return false;
+    }
+
+    sdlRenderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED);
+    if(!sdlRenderer_){
+        std::cerr << "Renderer creation failed: " << SDL_GetError() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+void Renderer::clear(){
+    SDL_SetRenderDrawColor(sdlRenderer_, 11, 127, 171, 1);  // Chill blue
+    SDL_RenderClear(sdlRenderer_);
+}
+
+void Renderer::present(){
+    SDL_RenderPresent(sdlRenderer_);
+}
+
+void Renderer::cleanup(){
+    if(sdlRenderer_)
+        SDL_DestroyRenderer(sdlRenderer_);
+    if(window_)
+        SDL_DestroyWindow(window_);
+    SDL_Quit();
+}
+
+std::pair<int, int> Renderer::hexToPixel(int q, int r, int size){
+    float x = size * std::sqrt(3) * (q + r / 2.0f);
+    float y = size * 3.0f / 2.0f * r;
+    return {static_cast<int>(x), static_cast<int>(y)};
+}
+
+void Renderer::drawHexagon(int cx, int cy, int size, SDL_Color color){
+    SDL_SetRenderDrawColor(sdlRenderer_, color.r, color.g, color.b, color.a);
+
+    for (int i = 0; i < 6; ++i) {
+        float angle_deg = 60.0f * i - 30.0f;  // Pointy top starts at -30°
+        float angle_rad = M_PI / 180.0f * angle_deg;
+        int x1 = cx + size * std::cos(angle_rad);
+        int y1 = cy + size * std::sin(angle_rad);
+        float angle_rad2 = M_PI / 180.0f * (angle_deg + 60.0f);
+        int x2 = cx + size * std::cos(angle_rad2);
+        int y2 = cy + size * std::sin(angle_rad2);
+        SDL_RenderDrawLine(sdlRenderer_, x1, y1, x2, y2);
+    }
+}
+
+void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
+    clear();
+
+    const int tileSize = 30;
+
+    for(const auto& [coord, tile] : tiles){
+        auto [x, y] = hexToPixel(coord.first, coord.second, tileSize);
+
+        SDL_Color color;
+        switch(tile.getType()){
+            //case TileType::WATER: color = {0, 0, 255, 255}; break;
+            case TileType::FOREST: 
+                color = {0, 255, 0, 255}; 
+                break;
+            case TileType::PLAYABLE: 
+                color = {200, 200, 200, 255}; 
+                break;
+            default: 
+                color = {255, 255, 255, 255}; 
+                break;
+        }
+
+        drawHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
+    }
+
+    present();
+}
