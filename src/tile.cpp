@@ -15,6 +15,10 @@ int Tile::getQ() const{
 int Tile::getR() const{
     return r_;
 }
+int Tile::getOwner() const{
+    return player_id_;
+}
+
 
 void Tile::setOwner(int owner){
     player_id_ = owner;

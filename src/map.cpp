@@ -58,36 +58,70 @@ void Map::loadFromASCII(const std::string& filename){
             if(c == '.'){
                 continue; // skip water tiles
             }
-            else{
+            // else{
+            //     TileType type;
+            //     if(c == 'f'){
+            //         type = TileType::FOREST;
+            //     } 
+            //     else if (std::isdigit(c) || c == 'n'){ // neutral or player owned
+            //         type = TileType::PLAYABLE;
+            //     } 
+            //     else if (std::isupper(c)){ // Town
+            //         type = TileType::TOWN;
+            //     }
+            //     else {
+            //         type = TileType::PLAYABLE;
+            //     }
+            //     Tile tile(q, r, type);
+
+            //     if(std::isdigit(c)){
+            //         int owner = c - '0';
+            //         tile.setOwner(owner);
+            //         std::cout << "owner id = " << owner << std::endl;
+            //     }
+            //     else if(std::isupper(c)){
+            //         int owner = (c - 'T' + 1); // T=player 1, U=player 2...
+            //         tile.setOwner(owner);
+            //         tile.setTown(true);
+            //         std::cout << "town created, owner id = " << owner << std::endl;
+            //     }
+
+            //     tiles_[{q, r}] = tile;
+            // }
+            else {
                 TileType type;
-                if(c == 'f'){
+                if(c=='f'){
                     type = TileType::FOREST;
-                } 
-                else if (std::isdigit(c) || c == 'n'){ // neutral or player owned
-                    type = TileType::PLAYABLE;
-                } 
-                else if (std::isupper(c)){ // Town
+                }
+                else if (c == 'n'){
+                    type = TileType::UNOWNED;
+                }
+                else if (c == '1' || c == '2')
+                {
+                    type = TileType::OWNED;
+                }
+                else if (c == 'T' || c == 'U')
+                {
                     type = TileType::TOWN;
                 }
-                else {
+                else
+                {
                     type = TileType::PLAYABLE;
                 }
                 Tile tile(q, r, type);
 
-                if(std::isdigit(c)){
+                if(type == TileType::OWNED){
                     int owner = c - '0';
                     tile.setOwner(owner);
-                    std::cout << "owner id = " << owner << std::endl;
                 }
-                else if(std::isupper(c)){
+                else if(type == TileType::TOWN){
                     int owner = (c - 'T' + 1); // T=player 1, U=player 2...
                     tile.setOwner(owner);
                     tile.setTown(true);
-                    std::cout << "town created, owner id = " << owner << std::endl;
                 }
-
                 tiles_[{q, r}] = tile;
             }
+
         }
     }
 

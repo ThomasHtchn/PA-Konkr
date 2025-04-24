@@ -121,6 +121,26 @@ void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
             case TileType::PLAYABLE: 
                 color = {200, 200, 200, 255}; 
                 break;
+            case TileType::TOWN:
+                if (tile.getOwner() == 0) {
+                    color = {255, 0, 0, 255}; // Red for player 0
+                    break;
+                } else if (tile.getOwner() == 1) {
+                    color = {0, 0, 255, 255}; // Blue for player 1
+                    break;
+                } else {
+                    color = {255, 255, 0, 255}; // Yellow for other players
+                    break;
+                }
+            case TileType::OWNED:
+                if(tile.getOwner() == 0) {
+                    color = {255, 0, 0, 100}; // Red for player 0
+                } else if (tile.getOwner() == 1) {
+                    color = {0, 0, 255, 100}; // Blue for player 1
+                } else {
+                    color = {255, 255, 0, 100}; // Yellow for other players
+                }
+                break;
             default: 
                 color = {255, 255, 255, 255}; 
                 break;

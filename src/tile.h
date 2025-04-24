@@ -7,7 +7,9 @@ enum class TileType {
     WATER,
     FOREST,
     PLAYABLE,
-    TOWN
+    TOWN,
+    OWNED,
+    UNOWNED,
 };
 
 class Tile {
@@ -19,6 +21,7 @@ public:
     TileType getType() const;
     int getQ() const;
     int getR() const;
+    int getOwner() const;
 
     void setOwner(int owner);
     void setTown(bool isTown);
