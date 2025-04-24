@@ -104,14 +104,16 @@ void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
     );
 }
 
-void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
+void Renderer::render(const Map& map) {
     clear();
 
+    auto tiles = map.getTiles();
     const int tileSize = 30;
+    
 
     for(const auto& [coord, tile] : tiles){
         auto [x, y] = hexToPixel(coord.first, coord.second, tileSize);
-
+        
         SDL_Color color;
         switch(tile.getType()){
             //case TileType::WATER: color = {0, 0, 255, 255}; break;
@@ -145,7 +147,6 @@ void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
                 color = {255, 255, 255, 255}; 
                 break;
         }
-
         // drawHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
         drawFilledHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
 

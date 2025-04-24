@@ -29,7 +29,7 @@ int main()
             if (e.type == SDL_QUIT) running = false;
         }
 
-        renderer.render(map.getTiles());
+        renderer.render(map);
         SDL_Delay(16);  // 
     }
 
