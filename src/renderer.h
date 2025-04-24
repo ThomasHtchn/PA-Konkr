@@ -22,7 +22,7 @@ private:
     SDL_Renderer* sdlRenderer_;
     int screenWidth_;
     int screenHeight_;
-
+    void drawFilledHexagon(int cx, int cy, int size, SDL_Color color);
     void drawHexagon(int x, int y, int size, SDL_Color color);
     std::pair<int, int> hexToPixel(int q, int r, int size);
 };

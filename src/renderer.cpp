@@ -70,6 +70,40 @@ void Renderer::drawHexagon(int cx, int cy, int size, SDL_Color color){
     }
 }
 
+void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
+    // build 6 vertices + 1 center
+    SDL_Vertex V[7];
+    // corner verts
+    for(int i=0; i<6; ++i){
+        float ang = (60.0f * i - 30.0f) * float(M_PI/180.0);
+        V[i].position.x = cx + size * std::cos(ang);
+        V[i].position.y = cy + size * std::sin(ang);
+        V[i].color = col;
+        V[i].tex_coord = {0,0};
+    }
+    // center vertex at index 6
+    V[6].position.x = float(cx);
+    V[6].position.y = float(cy);
+    V[6].color = col;
+    V[6].tex_coord = {0,0};
+
+    // build index list: 6 triangles fan from center
+    int idx[18];
+    for(int i=0; i<6; ++i){
+        idx[3*i+0] = 6;           // center
+        idx[3*i+1] = i;           // corner i
+        idx[3*i+2] = (i+1)%6;     // corner i+1
+    }
+
+    // render the mesh
+    SDL_RenderGeometry(
+      sdlRenderer_,
+      /*texture=*/nullptr,
+      V, 7,   // 7 verts
+      idx, 18 // 18 indices
+    );
+}
+
 void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
     clear();
 
@@ -92,7 +126,9 @@ void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
                 break;
         }
 
-        drawHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
+        // drawHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
+        drawFilledHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
+
     }
 
     present();
