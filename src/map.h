@@ -15,6 +15,7 @@ public:
     int getHeight() const;
     int getNumColors() const;
     std::map<std::pair<int, int>, Tile>& getTiles();
+    std::map<std::pair<int, int>, Tile> getNeighbors() const;
 
     Tile* getTileAt(int q, int r);
     void loadFromASCII(const std::string& filename);

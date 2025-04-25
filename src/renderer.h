@@ -5,6 +5,7 @@
 #include <map>
 #include <utility>
 #include "tile.h"
+#include "map.h"
 
 class Renderer {
 public:
@@ -12,7 +13,7 @@ public:
     ~Renderer();
 
     bool init();
-    void render(const std::map<std::pair<int, int>, Tile>& tiles);
+    void render(Map& map);
     void clear();
     void present();
     void cleanup();

@@ -20,7 +20,7 @@ void GameManager::run() {
             running_ = event_handler_.handleEvents(event_);
         }
 
-        renderer_.render(map_.getTiles());
+        renderer_.render(map_);
         SDL_Delay(16);  // 16ms
     }
 }
@@ -95,7 +95,7 @@ void GameManager::onMouseClick(int x, int y){
         }
     } else {
         std::cout << "Clicked outside the map!" << std::endl;
-    }
+    }   
 }
 
 void GameManager::onKeyPress(SDL_Keycode key){

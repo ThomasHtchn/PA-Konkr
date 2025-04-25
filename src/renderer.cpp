@@ -116,10 +116,10 @@ void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
     );
 }
 
-void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
+void Renderer::render(Map& map) {
     clear();
 
-    for(const auto& [coord, tile] : tiles){
+    for(const auto& [coord, tile] : map.getTiles()){
         auto [x, y] = hexToPixel(coord.first, coord.second, tile_size_);
 
         SDL_Color color;

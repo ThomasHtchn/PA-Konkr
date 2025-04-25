@@ -18,6 +18,7 @@ int Map::getHeight() const{
 int Map::getNumColors() const{
     return num_colors_;
 }
+
 std::map<std::pair<int, int>, Tile>& Map::getTiles(){
     return tiles_;
 }
@@ -98,4 +99,34 @@ void Map::loadFromASCII(const std::string& filename){
     }
 
     std::cout << "Map loaded: " << width << "x" << height << ", " << numPlayers << " players\n";
+}
+
+
+std::map<std::pair<int, int>, Tile>
+getNeighbors(int q,
+             int r,
+             const std::map<std::pair<int, int>, Tile>& tiles)
+{
+    static const std::pair<int, int> directions[6] = {
+        { 1,  0}, { 1, -1}, { 0, -1},
+        {-1,  0}, {-1,  1}, { 0,  1}
+    };
+
+    std::map<std::pair<int, int>, Tile> neighbors;
+
+    for (const auto& [dq, dr] : directions) {
+        int nq = q + dq;
+        int nr = r + dr;
+        auto it = tiles.find({nq, nr});
+        if (it != tiles.end()) {
+            // Construct a fresh Tile with the same type as the one in 'tiles'
+            TileType type = it->second.getType();
+            neighbors.emplace(
+                std::make_pair(nq, nr),
+                Tile(nq, nr, type)
+            );
+        }
+    }
+
+    return neighbors;
 }
