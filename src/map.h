@@ -14,7 +14,7 @@ public:
     int getWidth() const;
     int getHeight() const;
     int getNumColors() const;
-    std::map<std::pair<int, int>, Tile> getTiles();
+    std::map<std::pair<int, int>, Tile>& getTiles();
 
     Tile* getTileAt(int q, int r);
     void loadFromASCII(const std::string& filename);
@@ -24,6 +24,6 @@ private:
     int height_;
     int num_colors_;
     std::map<std::pair<int, int>, Tile> tiles_; 
-};
+};  
 
 #endif

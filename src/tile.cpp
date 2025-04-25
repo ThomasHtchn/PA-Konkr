@@ -1,9 +1,13 @@
 #include "tile.h"
+#include <iostream>
 
 Tile::Tile(int q, int r, TileType type) 
     : type_(type), q_(q), r_(r){
 }
-Tile::Tile() = default;
+
+Tile::Tile()
+    : type_(TileType::WATER), q_(0), r_(0), player_id_(-1), is_town_(false) {}
+
 Tile::~Tile() = default;
 
 TileType Tile::getType() const{

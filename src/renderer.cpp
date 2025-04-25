@@ -4,7 +4,7 @@
 #include <iostream>
 
 Renderer::Renderer(int screenWidth, int screenHeight): 
-    window_(nullptr), sdlRenderer_(nullptr), screenWidth_(screenWidth), screenHeight_(screenHeight) {}
+    window_(nullptr), sdlRenderer_(nullptr), screen_width_(screenWidth), screen_height_(screenHeight), tile_size_(30) {}
 
 Renderer::~Renderer(){
     cleanup();
@@ -17,7 +17,7 @@ bool Renderer::init(){
     }
 
     window_ = SDL_CreateWindow("Konkr Map", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                               screenWidth_, screenHeight_, SDL_WINDOW_SHOWN);
+                               screen_width_, screen_height_, SDL_WINDOW_SHOWN);
 
     if(!window_){
         std::cerr << "Window creation failed: " << SDL_GetError() << std::endl;
@@ -47,6 +47,18 @@ void Renderer::cleanup(){
     if(window_)
         SDL_DestroyWindow(window_);
     SDL_Quit();
+}
+
+int Renderer::getTileSize(){
+    return tile_size_;
+}
+
+int Renderer::getScreenWidth(){
+    return screen_width_;
+}
+
+int Renderer::getScreenHeight(){
+    return screen_height_;
 }
 
 std::pair<int, int> Renderer::hexToPixel(int q, int r, int size){
@@ -107,10 +119,8 @@ void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
 void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
     clear();
 
-    const int tileSize = 30;
-
     for(const auto& [coord, tile] : tiles){
-        auto [x, y] = hexToPixel(coord.first, coord.second, tileSize);
+        auto [x, y] = hexToPixel(coord.first, coord.second, tile_size_);
 
         SDL_Color color;
         switch(tile.getType()){
@@ -146,8 +156,8 @@ void Renderer::render(const std::map<std::pair<int, int>, Tile>& tiles) {
                 break;
         }
 
-        // drawHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
-        drawFilledHexagon(x + screenWidth_ / 2, y + screenHeight_ / 2, tileSize, color);
+        // drawHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, color);
+        drawFilledHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, color);
 
     }
 

@@ -18,7 +18,7 @@ int Map::getHeight() const{
 int Map::getNumColors() const{
     return num_colors_;
 }
-std::map<std::pair<int, int>, Tile> Map::getTiles(){
+std::map<std::pair<int, int>, Tile>& Map::getTiles(){
     return tiles_;
 }
 
@@ -58,37 +58,8 @@ void Map::loadFromASCII(const std::string& filename){
             if(c == '.'){
                 continue; // skip water tiles
             }
-            // else{
-            //     TileType type;
-            //     if(c == 'f'){
-            //         type = TileType::FOREST;
-            //     } 
-            //     else if (std::isdigit(c) || c == 'n'){ // neutral or player owned
-            //         type = TileType::PLAYABLE;
-            //     } 
-            //     else if (std::isupper(c)){ // Town
-            //         type = TileType::TOWN;
-            //     }
-            //     else {
-            //         type = TileType::PLAYABLE;
-            //     }
-            //     Tile tile(q, r, type);
-
-            //     if(std::isdigit(c)){
-            //         int owner = c - '0';
-            //         tile.setOwner(owner);
-            //         std::cout << "owner id = " << owner << std::endl;
-            //     }
-            //     else if(std::isupper(c)){
-            //         int owner = (c - 'T' + 1); // T=player 1, U=player 2...
-            //         tile.setOwner(owner);
-            //         tile.setTown(true);
-            //         std::cout << "town created, owner id = " << owner << std::endl;
-            //     }
-
-            //     tiles_[{q, r}] = tile;
-            // }
             else {
+                printf("%c (%d, %d)\n", c, q, r);
                 TileType type;
                 if(c=='f'){
                     type = TileType::FOREST;
@@ -120,6 +91,7 @@ void Map::loadFromASCII(const std::string& filename){
                     tile.setTown(true);
                 }
                 tiles_[{q, r}] = tile;
+                std::cout << "tile created at " << tile.getQ() << ", " << tile.getR() << std::endl;
             }
 
         }

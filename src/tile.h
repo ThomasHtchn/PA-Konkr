@@ -14,8 +14,8 @@ enum class TileType {
 
 class Tile {
 public:
-    Tile();
     Tile(int q, int r, TileType type);
+    Tile();
     ~Tile();
 
     TileType getType() const;
