@@ -28,3 +28,6 @@ void Tile::setOwner(int owner){
 void Tile::setTown(bool isTown){
     is_town_ = isTown;
 }
+bool Tile::isTown(){
+    return is_town_;
+}

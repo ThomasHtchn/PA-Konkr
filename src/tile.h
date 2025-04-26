@@ -25,6 +25,7 @@ public:
 
     void setOwner(int owner);
     void setTown(bool isTown);
+    bool isTown();
 
 private:
     TileType type_;

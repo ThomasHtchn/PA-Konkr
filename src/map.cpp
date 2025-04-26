@@ -60,7 +60,7 @@ void Map::loadFromASCII(const std::string& filename){
                 continue; // skip water tiles
             }
             else {
-                printf("%c (%d, %d)\n", c, q, r);
+                //printf("%c (%d, %d)\n", c, q, r);
                 TileType type;
                 if(c=='f'){
                     type = TileType::FOREST;
@@ -81,6 +81,8 @@ void Map::loadFromASCII(const std::string& filename){
                     type = TileType::PLAYABLE;
                 }
                 Tile tile(q, r, type);
+                tile.setTown(false);
+                tile.setOwner(0);
 
                 if(type == TileType::OWNED){
                     int owner = c - '0';
@@ -92,7 +94,7 @@ void Map::loadFromASCII(const std::string& filename){
                     tile.setTown(true);
                 }
                 tiles_[{q, r}] = tile;
-                std::cout << "tile created at " << tile.getQ() << ", " << tile.getR() << std::endl;
+                //std::cout << "tile created at " << tile.getQ() << ", " << tile.getR() << std::endl;
             }
 
         }

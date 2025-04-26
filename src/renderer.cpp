@@ -4,7 +4,7 @@
 #include <iostream>
 
 Renderer::Renderer(int screenWidth, int screenHeight): 
-    window_(nullptr), sdlRenderer_(nullptr), screen_width_(screenWidth), screen_height_(screenHeight), tile_size_(30) {}
+    window_(nullptr), sdl_renderer_(nullptr), screen_width_(screenWidth), screen_height_(screenHeight), tile_size_(30), texture_(nullptr) {}
 
 Renderer::~Renderer(){
     cleanup();
@@ -24,26 +24,30 @@ bool Renderer::init(){
         return false;
     }
 
-    sdlRenderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED);
-    if(!sdlRenderer_){
+    sdl_renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED);
+    if(!sdl_renderer_){
         std::cerr << "Renderer creation failed: " << SDL_GetError() << std::endl;
         return false;
     }
+    texture_ = IMG_LoadTexture(sdl_renderer_, "../assets/icons/town.png");
+    if(!texture_)
+        printf("Error : load texture : %s\n",SDL_GetError());
+
     return true;
 }
 
 void Renderer::clear(){
-    SDL_SetRenderDrawColor(sdlRenderer_, 11, 127, 171, 1);  // Chill blue
-    SDL_RenderClear(sdlRenderer_);
+    SDL_SetRenderDrawColor(sdl_renderer_, 11, 127, 171, 1);  // Chill blue
+    SDL_RenderClear(sdl_renderer_);
 }
 
 void Renderer::present(){
-    SDL_RenderPresent(sdlRenderer_);
+    SDL_RenderPresent(sdl_renderer_);
 }
 
 void Renderer::cleanup(){
-    if(sdlRenderer_)
-        SDL_DestroyRenderer(sdlRenderer_);
+    if(sdl_renderer_)
+        SDL_DestroyRenderer(sdl_renderer_);
     if(window_)
         SDL_DestroyWindow(window_);
     SDL_Quit();
@@ -68,7 +72,7 @@ std::pair<int, int> Renderer::hexToPixel(int q, int r, int size){
 }
 
 void Renderer::drawHexagon(int cx, int cy, int size, SDL_Color color){
-    SDL_SetRenderDrawColor(sdlRenderer_, color.r, color.g, color.b, color.a);
+    SDL_SetRenderDrawColor(sdl_renderer_, color.r, color.g, color.b, color.a);
 
     for (int i = 0; i < 6; ++i) {
         float angle_deg = 60.0f * i - 30.0f;  // Pointy top starts at -30°
@@ -78,7 +82,7 @@ void Renderer::drawHexagon(int cx, int cy, int size, SDL_Color color){
         float angle_rad2 = M_PI / 180.0f * (angle_deg + 60.0f);
         int x2 = cx + size * std::cos(angle_rad2);
         int y2 = cy + size * std::sin(angle_rad2);
-        SDL_RenderDrawLine(sdlRenderer_, x1, y1, x2, y2);
+        SDL_RenderDrawLine(sdl_renderer_, x1, y1, x2, y2);
     }
 }
 
@@ -109,57 +113,70 @@ void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
 
     // render the mesh
     SDL_RenderGeometry(
-      sdlRenderer_,
+      sdl_renderer_,
       /*texture=*/nullptr,
       V, 7,   // 7 verts
       idx, 18 // 18 indices
     );
 }
 
-void Renderer::render(Map& map) {
+// Return the color the tile should have
+SDL_Color Renderer::getTileColor(Tile tile){
+    SDL_Color color;
+    switch(tile.getType()){
+        //case TileType::WATER: color = {0, 0, 255, 255}; break;
+        case TileType::FOREST: 
+            color = {0, 255, 0, 255}; 
+            break;
+        case TileType::PLAYABLE: 
+            color = {200, 200, 200, 255}; 
+            break;
+        case TileType::TOWN:
+            if (tile.getOwner() == 0) {
+                color = {255, 0, 0, 255}; // Red for player 0
+                break;
+            } else if (tile.getOwner() == 1) {
+                color = {0, 0, 255, 255}; // Blue for player 1
+                break;
+            } else {
+                color = {255, 255, 0, 255}; // Yellow for other players
+                break;
+            }
+        case TileType::OWNED:
+            if(tile.getOwner() == 0) {
+                color = {255, 0, 0, 100}; // Red for player 0
+            } else if (tile.getOwner() == 1) {
+                color = {0, 0, 255, 100}; // Blue for player 1
+            } else {
+                color = {255, 255, 0, 100}; // Yellow for other players
+            }
+            break;
+        default: 
+            color = {255, 255, 255, 255}; 
+            break;
+    }
+    return color;
+}
+
+void Renderer::displaySprite(Tile tile, int x, int y){
+    if (tile.isTown()) {
+        SDL_Rect dst;
+        dst.w = 32; // width of the sprite
+        dst.h = 32; // height of the sprite
+        dst.x = (x + screen_width_/2) - dst.w/2;
+        dst.y = (y + screen_height_/2) - dst.h/2;
+        SDL_RenderCopy(sdl_renderer_, texture_, nullptr, &dst);
+    }
+}
+
+void Renderer::render(Map& map){
     clear();
 
     for(const auto& [coord, tile] : map.getTiles()){
         auto [x, y] = hexToPixel(coord.first, coord.second, tile_size_);
 
-        SDL_Color color;
-        switch(tile.getType()){
-            //case TileType::WATER: color = {0, 0, 255, 255}; break;
-            case TileType::FOREST: 
-                color = {0, 255, 0, 255}; 
-                break;
-            case TileType::PLAYABLE: 
-                color = {200, 200, 200, 255}; 
-                break;
-            case TileType::TOWN:
-                if (tile.getOwner() == 0) {
-                    color = {255, 0, 0, 255}; // Red for player 0
-                    break;
-                } else if (tile.getOwner() == 1) {
-                    color = {0, 0, 255, 255}; // Blue for player 1
-                    break;
-                } else {
-                    color = {255, 255, 0, 255}; // Yellow for other players
-                    break;
-                }
-            case TileType::OWNED:
-                if(tile.getOwner() == 0) {
-                    color = {255, 0, 0, 100}; // Red for player 0
-                } else if (tile.getOwner() == 1) {
-                    color = {0, 0, 255, 100}; // Blue for player 1
-                } else {
-                    color = {255, 255, 0, 100}; // Yellow for other players
-                }
-                break;
-            default: 
-                color = {255, 255, 255, 255}; 
-                break;
-        }
-
-        // drawHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, color);
-        drawFilledHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, color);
-
+        drawFilledHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, getTileColor(tile));
+        displaySprite(tile, x, y);
     }
-
     present();
 }
