@@ -61,6 +61,9 @@ void Map::loadFromASCII(const std::string& filename){
             }
             else {
                 //printf("%c (%d, %d)\n", c, q, r);
+                bool has_entity = false;
+                Entity ent;
+                int owner = 0;
                 TileType type;
                 if(c=='f'){
                     type = TileType::FOREST;
@@ -71,10 +74,20 @@ void Map::loadFromASCII(const std::string& filename){
                 else if (c == '1' || c == '2')
                 {
                     type = TileType::OWNED;
+                    owner = c - '0';
                 }
                 else if (c == 'T' || c == 'U')
                 {
                     type = TileType::TOWN;
+                    owner = c - 'T' + 1; //T = player 1, U = player 2 ...
+                    has_entity = true;
+                    ent.setType(EntityType::TOWN, 2);
+                }
+                else if (c == 'A' || c == 'B')
+                {
+                    has_entity = true;
+                    type = TileType::OWNED;
+                    owner = c - 'A' + 1;
                 }
                 else
                 {
@@ -82,16 +95,18 @@ void Map::loadFromASCII(const std::string& filename){
                 }
                 Tile tile(q, r, type);
                 tile.setTown(false);
-                tile.setOwner(0);
+                tile.setOwner(owner);
 
-                if(type == TileType::OWNED){
-                    int owner = c - '0';
-                    tile.setOwner(owner);
-                }
-                else if(type == TileType::TOWN){
-                    int owner = (c - 'T' + 1); // T=player 1, U=player 2...
-                    tile.setOwner(owner);
+                if(owner != 0)
+                    std::cout << "owner id : " << owner << std::endl;
+            
+                if(type == TileType::TOWN){
                     tile.setTown(true);
+                }
+
+                if(has_entity == true){
+                    ent.setOwner(tile.getOwner());
+                    tile.setEntity(ent);
                 }
                 tiles_[{q, r}] = tile;
                 //std::cout << "tile created at " << tile.getQ() << ", " << tile.getR() << std::endl;

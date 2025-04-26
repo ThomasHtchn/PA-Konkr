@@ -11,7 +11,7 @@ GameManager::~GameManager() = default;
 void GameManager::run() {
     if (!renderer_.init()) return;
 
-    map_.loadFromASCII("../assets/maps/map1.txt");
+    map_.loadFromASCII("../assets/maps/mapvillager.txt");
 
     running_ = true;
 

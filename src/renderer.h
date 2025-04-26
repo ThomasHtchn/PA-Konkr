@@ -3,7 +3,7 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
-#include <map>
+#include <unordered_map>
 #include <utility>
 #include "tile.h"
 #include "map.h"
@@ -23,14 +23,15 @@ public:
     int getScreenHeight();
     SDL_Color getTileColor(Tile tile);
     void displaySprite(Tile tile, int x, int y);
+    void loadIcons();
 
 private:
     SDL_Window* window_;
     SDL_Renderer* sdl_renderer_;
+    std::unordered_map<EntityType, SDL_Texture*> textures_;
     int screen_width_;
     int screen_height_;
     int tile_size_;
-    SDL_Texture* texture_;
     void drawFilledHexagon(int cx, int cy, int size, SDL_Color color);
     void drawHexagon(int x, int y, int size, SDL_Color color);
     std::pair<int, int> hexToPixel(int q, int r, int size);

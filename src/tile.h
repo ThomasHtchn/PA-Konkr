@@ -26,10 +26,14 @@ public:
     void setOwner(int owner);
     void setTown(bool isTown);
     bool isTown();
+    void setEntity(Entity entity);
+    bool hasEntity();
+    Entity getEntity();
 
 private:
     TileType type_;
     Entity entity_;
+    bool has_entity_;
     int color_;
     int q_;
     int r_;

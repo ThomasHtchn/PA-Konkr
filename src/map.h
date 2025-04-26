@@ -2,6 +2,7 @@
 #define MAP_H
 
 #include "tile.h"
+#include "entity.h"
 #include <map>
 #include <string>
 

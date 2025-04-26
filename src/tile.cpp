@@ -2,11 +2,11 @@
 #include <iostream>
 
 Tile::Tile(int q, int r, TileType type) 
-    : type_(type), q_(q), r_(r){
+    : type_(type), q_(q), r_(r), has_entity_(false){
 }
 
 Tile::Tile()
-    : type_(TileType::WATER), q_(0), r_(0), player_id_(-1), is_town_(false) {}
+    : type_(TileType::WATER), q_(0), r_(0), player_id_(-1), is_town_(false), has_entity_(false) {}
 
 Tile::~Tile() = default;
 
@@ -30,4 +30,14 @@ void Tile::setTown(bool isTown){
 }
 bool Tile::isTown(){
     return is_town_;
+}
+void Tile::setEntity(Entity entity){
+    entity_ = entity;
+    has_entity_ = true;
+}
+bool Tile::hasEntity(){
+    return has_entity_;
+}
+Entity Tile::getEntity(){
+    return entity_;
 }

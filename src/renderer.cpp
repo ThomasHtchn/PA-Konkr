@@ -4,7 +4,7 @@
 #include <iostream>
 
 Renderer::Renderer(int screenWidth, int screenHeight): 
-    window_(nullptr), sdl_renderer_(nullptr), screen_width_(screenWidth), screen_height_(screenHeight), tile_size_(30), texture_(nullptr) {}
+    window_(nullptr), sdl_renderer_(nullptr), screen_width_(screenWidth), screen_height_(screenHeight), tile_size_(30) {}
 
 Renderer::~Renderer(){
     cleanup();
@@ -16,7 +16,7 @@ bool Renderer::init(){
         return false;
     }
 
-    window_ = SDL_CreateWindow("Konkr Map", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+    window_ = SDL_CreateWindow("Konkr", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                screen_width_, screen_height_, SDL_WINDOW_SHOWN);
 
     if(!window_){
@@ -29,11 +29,28 @@ bool Renderer::init(){
         std::cerr << "Renderer creation failed: " << SDL_GetError() << std::endl;
         return false;
     }
-    texture_ = IMG_LoadTexture(sdl_renderer_, "../assets/icons/town.png");
-    if(!texture_)
-        printf("Error : load texture : %s\n",SDL_GetError());
+    loadIcons();
 
     return true;
+}
+
+void Renderer::loadIcons(){
+    textures_[EntityType::TOWN] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/town.png");
+    if(!textures_[EntityType::TOWN]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::TOWER] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/tower.png");
+    if(!textures_[EntityType::TOWER]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::VILLAGER] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/villager.png");
+    if(!textures_[EntityType::VILLAGER]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::SPEARMAN] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/spearman.png");
+    if(!textures_[EntityType::SPEARMAN]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::KNIGHT] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/knight.png");
+    if(!textures_[EntityType::KNIGHT]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::SUPERKNIGHT] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/super_knight.png");
+    if(!textures_[EntityType::SUPERKNIGHT]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::BANDIT] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/bandit.png");
+    if(!textures_[EntityType::BANDIT]) printf("Error : load texture : %s\n",SDL_GetError());
+    textures_[EntityType::CAMP] = IMG_LoadTexture(sdl_renderer_, "../assets/icons/camp.png");
+    if(!textures_[EntityType::CAMP]) printf("Error : load texture : %s\n",SDL_GetError());
 }
 
 void Renderer::clear(){
@@ -50,6 +67,12 @@ void Renderer::cleanup(){
         SDL_DestroyRenderer(sdl_renderer_);
     if(window_)
         SDL_DestroyWindow(window_);
+    for (auto& pair : textures_) {
+        if (pair.second != nullptr) {
+            SDL_DestroyTexture(pair.second);
+        }
+    }
+    textures_.clear();
     SDL_Quit();
 }
 
@@ -159,13 +182,14 @@ SDL_Color Renderer::getTileColor(Tile tile){
 }
 
 void Renderer::displaySprite(Tile tile, int x, int y){
-    if (tile.isTown()) {
+    if (tile.hasEntity()) {
         SDL_Rect dst;
         dst.w = 32; // width of the sprite
         dst.h = 32; // height of the sprite
         dst.x = (x + screen_width_/2) - dst.w/2;
         dst.y = (y + screen_height_/2) - dst.h/2;
-        SDL_RenderCopy(sdl_renderer_, texture_, nullptr, &dst);
+        
+        SDL_RenderCopy(sdl_renderer_, textures_[tile.getEntity().getType()], nullptr, &dst);
     }
 }
 
