@@ -1,17 +1,24 @@
 #include "gamemanager.h"
 #include <iostream>
 
-GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false) {
+GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false),  current_player_(1){
     event_handler_.setMouseClickCallback([this](int x, int y) { onMouseClick(x, y); });
     event_handler_.setKeyPressCallback([this](SDL_Keycode key) { onKeyPress(key); });
 }
 
 GameManager::~GameManager() = default;
 
+void GameManager::initializePlayers(int numPlayers) {
+    for (int i = 0; i < numPlayers; ++i) {
+        players_.push_back(Player(i+1));
+    }
+}
+
 void GameManager::run() {
     if (!renderer_.init()) return;
 
     map_.loadFromASCII("../assets/maps/mapvillager.txt");
+    initializePlayers(map_.getNumPlayers());
 
     running_ = true;
 
@@ -138,4 +145,27 @@ void GameManager::onMouseClick(int x, int y){
 
 void GameManager::onKeyPress(SDL_Keycode key){
     std::cout << "Key pressed: " << SDL_GetKeyName(key) << std::endl;
+    if (key == SDLK_RETURN) {  
+        endTurn();
+    }
+}
+
+std::vector<Entity> GameManager::getPlayerUnits(int playerId){
+    std::vector<Entity> units;
+    for (const auto& [coord, tile] : map_.getTiles()) {
+        if(tile.hasEntity() && tile.getEntity().getOwner() == playerId){
+            units.push_back(tile.getEntity());
+        }
+    }
+    return units;
+}
+
+Player& GameManager::getCurrentPlayer() {
+    return players_[current_player_];
+}
+
+void GameManager::endTurn() {
+    current_player_ = ((current_player_ + 1) % players_.size()) + 1;
+    std::cout << "Player " << current_player_ << "'s turn!" << std::endl;
+    in_selection_ = false;
 }

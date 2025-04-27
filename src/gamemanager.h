@@ -6,6 +6,7 @@
 #include "renderer.h"
 #include "eventhandler.h"
 #include "map.h"
+#include "player.h"
 
 struct Cube {
     float x, y, z;
@@ -23,12 +24,21 @@ public:
     void onKeyPress(SDL_Keycode key);
     std::pair<int, int> pixelToHex(int x, int y, int size);
     void run();
+    std::vector<Entity> getPlayerUnits(int playerId);
+    void initializePlayers(int numPlayers);
+    void endTurn();
+    Player& getCurrentPlayer();
+
 
     Map map_;
     Renderer renderer_;
     EventHandler event_handler_;
     SDL_Event event_;
     bool running_;
+
+    std::vector<Player> players_;
+    int current_player_;
+
     bool in_selection_;
     std::pair<int,int> selected_tile_;
 };

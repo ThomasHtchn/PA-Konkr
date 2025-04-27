@@ -5,7 +5,7 @@
 
 Map::Map() = default;
 
-Map::Map(int width, int height, int numColors): width_(width), height_(height), num_colors_(numColors){};
+Map::Map(int width, int height, int numPlayers): width_(width), height_(height), num_players_(numPlayers){};
 
 Map::~Map() = default;
 
@@ -15,8 +15,8 @@ int Map::getWidth() const{
 int Map::getHeight() const{
     return height_;
 }
-int Map::getNumColors() const{
-    return num_colors_;
+int Map::getNumPlayers() const{
+    return num_players_;
 }
 
 std::map<std::pair<int, int>, Tile>& Map::getTiles(){
@@ -36,25 +36,25 @@ void Map::loadFromASCII(const std::string& filename){
         return;
     }
 
-    int height = 0, width = 0, numPlayers = 0;
-    file >> height >> width >> numPlayers;
+    //int height = 0, width = 0, numPlayers = 0;
+    file >> height_ >> width_ >> num_players_;
     file.ignore(); // skip empty lines
 
     tiles_.clear();
 
     std::string line;
-    for(int row = 0; row < height; ++row){
+    for(int row = 0; row < height_; ++row){
         std::getline(file, line);
-        if(line.length() < width){
+        if(line.length() < width_){
             std::cerr << "Warning: ligne " << row << " inferieur à la la largeur de la carte\n";
             continue;
         }
 
-        int r = row - height / 2;
+        int r = row - height_ / 2;
 
-        for(int col = 0; col < width; ++col){
+        for(int col = 0; col < width_; ++col){
             char c = line[col];
-            int q = col - width / 2;
+            int q = col - width_ / 2;
 
             if(c == '.'){
                 continue; // skip water tiles
@@ -115,7 +115,7 @@ void Map::loadFromASCII(const std::string& filename){
         }
     }
 
-    std::cout << "Map loaded: " << width << "x" << height << ", " << numPlayers << " players\n";
+    std::cout << "Map loaded: " << width_ << "x" << height_ << ", " << num_players_ << " players\n";
 }
 
 

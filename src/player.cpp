@@ -1,6 +1,10 @@
 #include "player.h"
 #include <algorithm>
 
+Player::Player(int id)
+  : id_(id), color_(id), money_(0)
+{}
+
 Player::Player(int id, int color, int startingMoney)
   : id_(id), color_(color), money_(startingMoney)
 {}
@@ -19,3 +23,4 @@ int Player::setMoney(int money) {
     }
     return money_;
 }
+

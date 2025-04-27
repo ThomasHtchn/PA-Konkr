@@ -18,34 +18,31 @@ void EventHandler::setKeyPressCallback(std::function<void(SDL_Keycode)> callback
 }
 
 bool EventHandler::handleEvents(SDL_Event &e){
-    while (SDL_PollEvent(&e)) {
-        switch (e.type) {
-            case SDL_QUIT:
-                std::cout << "Quit event" << std::endl;
-                return false;
-                break;
+    switch (e.type) {
+        case SDL_QUIT:
+            std::cout << "Quit event" << std::endl;
+            return false;
+            break;
 
-            case SDL_MOUSEBUTTONDOWN: {
-                if (e.button.button == SDL_BUTTON_LEFT) {
-                    // Left click, process the mouse position
-                    int mouseX = e.button.x;
-                    int mouseY = e.button.y;
-                    mouse_click_callback_(mouseX, mouseY);
-                }
-                break;
+        case SDL_MOUSEBUTTONDOWN: {
+            if (e.button.button == SDL_BUTTON_LEFT) {
+                // Left click, process the mouse position
+                int mouseX = e.button.x;
+                int mouseY = e.button.y;
+                mouse_click_callback_(mouseX, mouseY);
             }
-
-            case SDL_KEYDOWN: {
-                // Process keypress events
-                std::cout << "key pressed" << std::endl;     
-                SDL_Keycode key = e.key.keysym.sym;
-                key_press_callback_(key);
-                break;
-            }
-
-            default:
-                break;
+            break;
         }
+
+        case SDL_KEYDOWN: {
+            // Process keypress events    
+            SDL_Keycode key = e.key.keysym.sym;
+            key_press_callback_(key);
+            break;
+        }
+
+        default:
+            break;
     }
     return true;
 }

@@ -9,12 +9,12 @@
 class Map {
 public:
     Map();
-    Map(int width, int height, int numColors);
+    Map(int width, int height, int numPlayers);
     ~Map();
 
     int getWidth() const;
     int getHeight() const;
-    int getNumColors() const;
+    int getNumPlayers() const;
     std::map<std::pair<int, int>, Tile>& getTiles();
     std::map<std::pair<int, int>, Tile> getNeighbors() const;
 
@@ -24,7 +24,7 @@ public:
 private:
     int width_;
     int height_;
-    int num_colors_;
+    int num_players_;
     std::map<std::pair<int, int>, Tile> tiles_; 
 };  
 
