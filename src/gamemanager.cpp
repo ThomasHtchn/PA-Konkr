@@ -105,7 +105,7 @@ void GameManager::onMouseClick(int x, int y){
                 in_selection_ = false; 
                 return;
             }
-            
+            // Check if the destination tile is empty and not a forest
             if(!destination_tile.hasEntity() && destination_tile.getType() != TileType::FOREST){
                 destination_tile.setEntity(origin_tile.getEntity());
                 origin_tile.removeEntity();
@@ -113,6 +113,7 @@ void GameManager::onMouseClick(int x, int y){
                 destination_tile.setOwner(origin_tile.getOwner());
                 destination_tile.setType(TileType::OWNED);
             }
+            // Check if the destination tile has an entity of the same type of the same player and that the origin != dest
             else if(destination_tile.hasEntity() && destination_tile.getEntity() == origin_tile.getEntity() && destination_tile.getQ() != origin_tile.getQ())
             {
                 Entity destination_entity = destination_tile.getEntity() ;
@@ -140,6 +141,18 @@ void GameManager::onMouseClick(int x, int y){
                     destination_tile.setOwner(origin_tile.getOwner());
                     destination_tile.setType(TileType::OWNED);
                 }
+            }
+            // Check if the destination tile has an entity of the enemy 
+            else if (destination_tile.hasEntity() && destination_tile.getEntity().getOwner() != origin_tile.getOwner()){
+                if (origin_tile.getEntity().getPower() > destination_tile.getEntity().getPower()){
+                    destination_tile.setEntity(origin_tile.getEntity());
+                    origin_tile.removeEntity();
+                    in_selection_ = false;
+                    destination_tile.setOwner(origin_tile.getOwner());
+                    destination_tile.setType(TileType::OWNED);
+
+                }
+                
             }
             in_selection_ = false;
 
