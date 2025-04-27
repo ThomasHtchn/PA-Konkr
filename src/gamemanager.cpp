@@ -92,6 +92,7 @@ void GameManager::onMouseClick(int x, int y){
             int owner = origin_tile.getOwner();
             auto neighbors = map_.getNeighborsOfPlayer(owner);
 
+            bool protected_by_town = false;
             bool can_move = false ;
             for (Tile* t : neighbors){
                 if(t->getQ() == destination_tile.getQ()&&
@@ -103,6 +104,19 @@ void GameManager::onMouseClick(int x, int y){
             if(!can_move)
             {
                 in_selection_ = false; 
+                return;
+            }
+
+            for (Tile* t : map_.getNeighbors(destination_tile.getQ(),destination_tile.getR())){
+                if(t->hasEntity() && t->getEntity().getType() == EntityType::TOWN
+                    && t->getOwner() != origin_tile.getOwner()
+                    && origin_tile.getEntity().getPower()<2){
+                    protected_by_town = true;
+                    break;
+                }
+            }
+            if(protected_by_town){
+                in_selection_ = false;
                 return;
             }
             // Check if the destination tile is empty and not a forest
