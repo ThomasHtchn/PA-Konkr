@@ -1,7 +1,7 @@
 #include "gamemanager.h"
 #include <iostream>
 
-GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false) {
+GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false) {
     event_handler_.setMouseClickCallback([this](int x, int y) { onMouseClick(x, y); });
     event_handler_.setKeyPressCallback([this](SDL_Keycode key) { onKeyPress(key); });
 }
@@ -78,21 +78,35 @@ void GameManager::onMouseClick(int x, int y){
 
     if (it != map_.getTiles().end()){
         auto clickedTile = it->second;
-        if(qr_pair.first != it->second.getQ()){
-            printf("error : q != %d\n", clickedTile.getQ());
+
+        if(in_selection_){
+            Tile& origin_tile = map_.getTiles().at(selected_tile_);
+            Tile& destination_tile = map_.getTiles().at(qr_pair);
+            
+            destination_tile.setEntity(origin_tile.getEntity());
+            origin_tile.removeEntity();
+            std::cout << "Did you move?" << std::endl;
+            in_selection_ = false;
         }
-        std::cout << "Clicked on tile at (" << clickedTile.getQ() << ", " << clickedTile.getR() << ")" << std::endl;
-        // 
-        TileType type = clickedTile.getType();
-        switch (type) {
-            case TileType::WATER:    printf("WATER\n"); break;
-            case TileType::TOWN:     printf("TOWN\n"); break; 
-            case TileType::OWNED:    printf("OWNED\n"); break;
-            case TileType::UNOWNED:  printf("UNOWNED\n"); break;
-            case TileType::FOREST:   printf("FOREST\n"); break;
-            case TileType::PLAYABLE: printf("PLAYABLE\n"); break;
-            default:                 printf("UNKNOWN\n");
+        else{
+            std::cout << "Clicked on tile at (" << clickedTile.getQ() << ", " << clickedTile.getR() << ")" << std::endl;
+            TileType type = clickedTile.getType();
+            switch (type) {
+                case TileType::WATER:    printf("WATER\n"); break;
+                case TileType::TOWN:     printf("TOWN\n"); break; 
+                case TileType::OWNED:    printf("OWNED\n"); break;
+                case TileType::UNOWNED:  printf("UNOWNED\n"); break;
+                case TileType::FOREST:   printf("FOREST\n"); break;
+                case TileType::PLAYABLE: printf("PLAYABLE\n"); break;
+                default:                 printf("UNKNOWN\n");
+            }
+            if(clickedTile.hasEntity() && clickedTile.getEntity().isMoveable()){
+                std::cout << "Selected unit of power " << clickedTile.getEntity().getPower() << std::endl;
+                in_selection_ = true;
+                selected_tile_ = {clickedTile.getQ(), clickedTile.getR()};
+            }
         }
+
     } else {
         std::cout << "Clicked outside the map!" << std::endl;
     }   

@@ -1,7 +1,7 @@
 #include "entity.h"
 
-Entity::Entity(EntityType type, int power) : entity_type_(type), power_(power) {}
-Entity::Entity(): entity_type_(EntityType::VILLAGER), power_(1) {}
+Entity::Entity(EntityType type, int power, bool moveable) : entity_type_(type), power_(power), moveable_(moveable) {}
+Entity::Entity(): entity_type_(EntityType::VILLAGER), power_(1), moveable_(true) {}
 Entity::~Entity() = default;
 
 int Entity::getOwner() const{
@@ -16,7 +16,11 @@ int Entity::getPower() const{
 void Entity::setOwner(int owner){
     player_id_ = owner;
 }
-void Entity::setType(EntityType type, int power){
+void Entity::setType(EntityType type, int power, bool moveable){
     entity_type_ = type;
     power_ = power;
+    moveable_ = moveable;
+}
+bool Entity::isMoveable(){
+    return moveable_;
 }

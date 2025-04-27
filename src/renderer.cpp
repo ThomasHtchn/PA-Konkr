@@ -181,7 +181,7 @@ SDL_Color Renderer::getTileColor(Tile tile){
     return color;
 }
 
-void Renderer::displaySprite(Tile tile, int x, int y){
+void Renderer::displaySprite(const Tile& tile, int x, int y){
     if (tile.hasEntity()) {
         SDL_Rect dst;
         dst.w = 32; // width of the sprite
@@ -196,7 +196,7 @@ void Renderer::displaySprite(Tile tile, int x, int y){
 void Renderer::render(Map& map){
     clear();
 
-    for(const auto& [coord, tile] : map.getTiles()){
+    for(auto& [coord, tile] : map.getTiles()){
         auto [x, y] = hexToPixel(coord.first, coord.second, tile_size_);
 
         drawFilledHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, getTileColor(tile));

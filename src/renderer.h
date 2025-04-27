@@ -22,7 +22,7 @@ public:
     int getScreenWidth();
     int getScreenHeight();
     SDL_Color getTileColor(Tile tile);
-    void displaySprite(Tile tile, int x, int y);
+    void displaySprite(const Tile& tile, int x, int y);
     void loadIcons();
 
 private:

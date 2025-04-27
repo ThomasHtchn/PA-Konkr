@@ -29,6 +29,8 @@ public:
     EventHandler event_handler_;
     SDL_Event event_;
     bool running_;
+    bool in_selection_;
+    std::pair<int,int> selected_tile_;
 };
 
 #endif

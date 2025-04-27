@@ -15,18 +15,20 @@ enum class EntityType {
 class Entity {
 public:
     Entity();
-    Entity(EntityType type, int power);
+    Entity(EntityType type, int power, bool moveable);
     ~Entity();
 
     int getOwner() const;
     EntityType getType() const;
     int getPower() const;
     void setOwner(int owner);
-    void setType(EntityType type, int power);
+    void setType(EntityType type, int power, bool moveable);
+    bool isMoveable();
 
 private:
     int player_id_;
     EntityType entity_type_;
+    bool moveable_;
     int power_;
 };
 #endif

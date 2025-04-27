@@ -81,7 +81,7 @@ void Map::loadFromASCII(const std::string& filename){
                     type = TileType::TOWN;
                     owner = c - 'T' + 1; //T = player 1, U = player 2 ...
                     has_entity = true;
-                    ent.setType(EntityType::TOWN, 2);
+                    ent.setType(EntityType::TOWN, 2, false);
                 }
                 else if (c == 'A' || c == 'B')
                 {

@@ -27,8 +27,9 @@ public:
     void setTown(bool isTown);
     bool isTown();
     void setEntity(Entity entity);
-    bool hasEntity();
-    Entity getEntity();
+    bool hasEntity() const;
+    Entity getEntity() const;
+    void removeEntity();
 
 private:
     TileType type_;

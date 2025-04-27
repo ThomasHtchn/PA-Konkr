@@ -35,9 +35,12 @@ void Tile::setEntity(Entity entity){
     entity_ = entity;
     has_entity_ = true;
 }
-bool Tile::hasEntity(){
+bool Tile::hasEntity() const{
     return has_entity_;
 }
-Entity Tile::getEntity(){
+Entity Tile::getEntity() const{
     return entity_;
+}
+void Tile::removeEntity(){
+    has_entity_ = false;
 }
