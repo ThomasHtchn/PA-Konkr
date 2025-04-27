@@ -113,12 +113,20 @@ void GameManager::onMouseClick(int x, int y){
                 destination_tile.setOwner(origin_tile.getOwner());
                 destination_tile.setType(TileType::OWNED);
             }
-            else if(destination_tile.hasEntity() && destination_tile.getEntity() == origin_tile.getEntity())
+            else if(destination_tile.hasEntity() && destination_tile.getEntity() == origin_tile.getEntity() && destination_tile.getQ() != origin_tile.getQ())
             {
                 Entity destination_entity = destination_tile.getEntity() ;
                 if(destination_tile.getEntity().getType() == EntityType::VILLAGER )
                 {
                     destination_tile.setEntity(Entity{EntityType::SPEARMAN, 2, true});
+                    origin_tile.removeEntity();
+                    in_selection_ = false;
+                    destination_tile.setOwner(origin_tile.getOwner());
+                    destination_tile.setType(TileType::OWNED);
+                }
+                else if(destination_tile.getEntity().getType() == EntityType::SPEARMAN )
+                {
+                    destination_tile.setEntity(Entity{EntityType::KNIGHT, 3 , true});
                     origin_tile.removeEntity();
                     in_selection_ = false;
                     destination_tile.setOwner(origin_tile.getOwner());
