@@ -85,6 +85,30 @@ void GameManager::onMouseClick(int x, int y){
 
     if (it != map_.getTiles().end()){
         auto clickedTile = it->second;
+
+        // pour tester les fonctionalités 
+        bool ctrlHeld = (SDL_GetModState() & KMOD_CTRL);
+        if (ctrlHeld) {
+            std::pair<int, int> qr = mouseToHex(
+                x, y,
+                renderer_.getScreenWidth(),
+                renderer_.getScreenHeight(),
+                renderer_.getTileSize());
+
+            auto it = map_.getTiles().find({qr.first, qr.second});
+            if (it != map_.getTiles().end()) {
+                Tile& clicked = it->second;
+
+                // place a tower only on empty, non-forest tiles
+                if (!clicked.hasEntity() && clicked.getType() != TileType::FOREST) {
+                    clicked.setEntity(Entity{EntityType::TOWER,  3, false});
+                    clicked.setOwner(current_player_);
+                    clicked.setType(TileType::OWNED);
+                    std::cout << "CTRL-click → tower created.\n";
+                }
+            }
+            return;
+        }
         if(in_selection_){
             Tile& origin_tile = map_.getTiles().at(selected_tile_);
             Tile& destination_tile = map_.getTiles().at(qr_pair);
@@ -93,6 +117,7 @@ void GameManager::onMouseClick(int x, int y){
             auto neighbors = map_.getNeighborsOfPlayer(owner);
 
             bool protected_by_town = false;
+            bool protected_by_tower = false;
             bool can_move = false ;
             for (Tile* t : neighbors){
                 if(t->getQ() == destination_tile.getQ()&&
@@ -115,7 +140,15 @@ void GameManager::onMouseClick(int x, int y){
                     break;
                 }
             }
-            if(protected_by_town){
+            for (Tile* t : map_.getNeighbors(destination_tile.getQ(),destination_tile.getR())){
+                if(t->hasEntity() && t->getEntity().getType() == EntityType::TOWER
+                    && t->getOwner() != origin_tile.getOwner()
+                    && origin_tile.getEntity().getPower()<3){
+                    protected_by_tower = true;
+                    break;
+                }
+            }
+            if(protected_by_town || protected_by_tower){
                 in_selection_ = false;
                 return;
             }
