@@ -25,6 +25,7 @@ public:
 
     void setOwner(int owner);
     void setTown(bool isTown);
+    void setType(TileType);
     bool isTown();
     void setEntity(Entity entity);
     bool hasEntity() const;

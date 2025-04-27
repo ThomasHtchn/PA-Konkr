@@ -83,10 +83,17 @@ void GameManager::onMouseClick(int x, int y){
             Tile& origin_tile = map_.getTiles().at(selected_tile_);
             Tile& destination_tile = map_.getTiles().at(qr_pair);
             
-            destination_tile.setEntity(origin_tile.getEntity());
-            origin_tile.removeEntity();
-            std::cout << "Did you move?" << std::endl;
-            in_selection_ = false;
+            if(!destination_tile.hasEntity() && destination_tile.getType() != TileType::FOREST){
+                destination_tile.setEntity(origin_tile.getEntity());
+                origin_tile.removeEntity();
+                std::cout << "Did you move?" << std::endl;
+                in_selection_ = false;
+                destination_tile.setOwner(origin_tile.getOwner());
+                destination_tile.setType(TileType::OWNED);
+            }
+
+        
+                
         }
         else{
             std::cout << "Clicked on tile at (" << clickedTile.getQ() << ", " << clickedTile.getR() << ")" << std::endl;

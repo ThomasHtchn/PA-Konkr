@@ -25,6 +25,12 @@ int Tile::getOwner() const{
 void Tile::setOwner(int owner){
     player_id_ = owner;
 }
+
+void Tile::setType(TileType type){
+    type_ = type;
+    is_town_ = (type == TileType::TOWN);
+}
+
 void Tile::setTown(bool isTown){
     is_town_ = isTown;
 }
