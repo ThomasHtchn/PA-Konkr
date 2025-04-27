@@ -119,31 +119,42 @@ void Map::loadFromASCII(const std::string& filename){
 }
 
 
-std::map<std::pair<int, int>, Tile>
-getNeighbors(int q,
-             int r,
-             const std::map<std::pair<int, int>, Tile>& tiles)
-{
-    static const std::pair<int, int> directions[6] = {
-        { 1,  0}, { 1, -1}, { 0, -1},
-        {-1,  0}, {-1,  1}, { 0,  1}
-    };
+static const int NEIGHBOR_OFFSETS[6][2] = {
+    { 1,  0}, { 1, -1}, { 0, -1},
+    {-1,  0}, {-1,  1}, { 0,  1}
+};
 
-    std::map<std::pair<int, int>, Tile> neighbors;
+std::vector<Tile*> Map::getNeighbors(int q, int r) const {
+    std::vector<Tile*> neighbors;
+    for (auto& d : NEIGHBOR_OFFSETS) {
+        Tile* t = const_cast<Map*>(this)->getTileAt(q + d[0], r + d[1]);
+        if (t) neighbors.push_back(t);
+    }
+    return neighbors;
+}
 
-    for (const auto& [dq, dr] : directions) {
-        int nq = q + dq;
-        int nr = r + dr;
-        auto it = tiles.find({nq, nr});
-        if (it != tiles.end()) {
-            // Construct a fresh Tile with the same type as the one in 'tiles'
-            TileType type = it->second.getType();
-            neighbors.emplace(
-                std::make_pair(nq, nr),
-                Tile(nq, nr, type)
-            );
+std::vector<Tile*> Map::getNeighborsOfPlayer(int playerId) const {
+    std::set<Tile*> neighborSet;  // set to auto-dedupe pointers
+
+    // scan every tile in the map
+    for (const auto& kv : tiles_) {
+        const Tile& t = kv.second;
+        if (t.getOwner() == playerId) {
+            int q = t.getQ();
+            int r = t.getR();
+
+            // look at its six neighbors
+            for (auto& d : NEIGHBOR_OFFSETS) {
+                int nq = q + d[0], nr = r + d[1];
+                auto it = tiles_.find({nq, nr});
+                if (it != tiles_.end()) {
+                    // note: we're in a const method, so cast away constness
+                    neighborSet.insert(const_cast<Tile*>(&it->second));
+                }
+            }
         }
     }
 
-    return neighbors;
+    // move all unique pointers into a vector and return
+    return { neighborSet.begin(), neighborSet.end() };
 }

@@ -85,10 +85,26 @@ void GameManager::onMouseClick(int x, int y){
 
     if (it != map_.getTiles().end()){
         auto clickedTile = it->second;
-
         if(in_selection_){
             Tile& origin_tile = map_.getTiles().at(selected_tile_);
             Tile& destination_tile = map_.getTiles().at(qr_pair);
+
+            int owner = origin_tile.getOwner();
+            auto neighbors = map_.getNeighborsOfPlayer(owner);
+
+            bool can_move = false ;
+            for (Tile* t : neighbors){
+                if(t->getQ() == destination_tile.getQ()&&
+                   t->getR() == destination_tile.getR()){
+                    can_move = true;
+                    break;
+                   }
+            }
+            if(!can_move)
+            {
+                in_selection_ = false; 
+                return;
+            }
             
             if(!destination_tile.hasEntity() && destination_tile.getType() != TileType::FOREST){
                 destination_tile.setEntity(origin_tile.getEntity());
