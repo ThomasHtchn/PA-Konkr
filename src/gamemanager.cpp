@@ -132,8 +132,14 @@ void GameManager::onMouseClick(int x, int y){
                     destination_tile.setOwner(origin_tile.getOwner());
                     destination_tile.setType(TileType::OWNED);
                 }
-                
-                
+                else if(destination_tile.getEntity().getType() == EntityType::KNIGHT )
+                {
+                    destination_tile.setEntity(Entity{EntityType::SUPERKNIGHT, 4 , true});
+                    origin_tile.removeEntity();
+                    in_selection_ = false;
+                    destination_tile.setOwner(origin_tile.getOwner());
+                    destination_tile.setType(TileType::OWNED);
+                }
             }
             in_selection_ = false;
 
