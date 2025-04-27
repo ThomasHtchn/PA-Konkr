@@ -86,12 +86,29 @@ void GameManager::onMouseClick(int x, int y){
             if(!destination_tile.hasEntity() && destination_tile.getType() != TileType::FOREST){
                 destination_tile.setEntity(origin_tile.getEntity());
                 origin_tile.removeEntity();
-                std::cout << "Did you move?" << std::endl;
                 in_selection_ = false;
                 destination_tile.setOwner(origin_tile.getOwner());
                 destination_tile.setType(TileType::OWNED);
             }
+            in_selection_ = false;
+            if(destination_tile.hasEntity() && destination_tile.getEntity() == origin_tile.getEntity())
+            {
+                Entity destination_entity = destination_tile.getEntity() ;
+                if(destination_tile.getEntity().getType() == EntityType::VILLAGER )
+                {
+                    destination_tile.setEntity(Entity{EntityType::SPEARMAN, 2, true});
+                    origin_tile.removeEntity();
+                    in_selection_ = false;
+                    destination_tile.setOwner(origin_tile.getOwner());
+                    destination_tile.setType(TileType::OWNED);
+                }
 
+                
+            }
+            std::cout << destination_tile.getEntity().getPower() << std::endl;
+            std::cout << origin_tile.getEntity().getPower() << std::endl;
+
+            std::cout << "Did you move?" << std::endl;  
         
                 
         }

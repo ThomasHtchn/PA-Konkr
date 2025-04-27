@@ -24,3 +24,13 @@ void Entity::setType(EntityType type, int power, bool moveable){
 bool Entity::isMoveable(){
     return moveable_;
 }
+
+bool Entity::operator==(Entity const& other) const{
+    return player_id_ == other.player_id_
+    && entity_type_ == other.entity_type_
+    && power_ == other.power_;
+}
+
+bool Entity::operator!=(Entity const& other) const {
+    return !(*this == other);
+}

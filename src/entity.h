@@ -18,6 +18,10 @@ public:
     Entity(EntityType type, int power, bool moveable);
     ~Entity();
 
+    bool operator==(Entity const& other) const;
+    bool operator!=(Entity const& other) const;
+
+
     int getOwner() const;
     EntityType getType() const;
     int getPower() const;
