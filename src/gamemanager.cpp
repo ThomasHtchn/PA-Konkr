@@ -1,7 +1,7 @@
 #include "gamemanager.h"
 #include <iostream>
 
-GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false),  current_player_(1){
+GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false),  current_player_(0), buying_(false){
     event_handler_.setMouseClickCallback([this](int x, int y) { onMouseClick(x, y); });
     event_handler_.setKeyPressCallback([this](SDL_Keycode key) { onKeyPress(key); });
 }
@@ -72,7 +72,11 @@ bool GameManager::clickOnUI(int mouseX, int mouseY){
         if(mouseX >= 200 && mouseX <= 232){
             // Buy Villager
             std::cout << "buy villager" << std::endl;
+            //Remove money from player
             //getCurrentPlayer().buyEntity(EntityType::VILLAGER);
+            entity_bought_ = Entity(EntityType::VILLAGER, 1, true);
+            entity_bought_.setOwner(current_player_);
+            buying_ = true;
         } else if(mouseX >= 260 && mouseX <= 292){
             // Buy Villager
             std::cout << "buy spearman" << std::endl;
@@ -89,6 +93,7 @@ bool GameManager::clickOnUI(int mouseX, int mouseY){
             // Buy Villager
             std::cout << "End turn" << std::endl;
         }
+        in_selection_ = false;
         return true;
     } else {
         return false;
@@ -98,8 +103,6 @@ bool GameManager::clickOnUI(int mouseX, int mouseY){
 
 void GameManager::onMouseClick(int x, int y){
     std::cout << "Mouse clicked at (" << x << ", " << y << ")" << std::endl;
-    if(clickOnUI(x, y))
-        std::cout << "Clicked on UI" << std::endl;
     std::pair<int, int> qr_pair = mouseToHex(x, y, renderer_.getScreenWidth(), renderer_.getScreenHeight(), renderer_.getTileSize());
     std::cout << "Converted to hex coordinates: (" << qr_pair.first << ", " << qr_pair.second << ")" << std::endl;
 
@@ -152,6 +155,15 @@ void GameManager::onMouseClick(int x, int y){
             }
             return;
         }
+
+        if(buying_){
+            Tile& destination_tile = map_.getTiles().at(qr_pair);
+            destination_tile.setEntity(entity_bought_);
+            destination_tile.setOwner(entity_bought_.getOwner());
+            std::cout << "Placed entity" << std::endl;
+            buying_ = false;
+        }
+
         if(in_selection_){
             Tile& origin_tile = map_.getTiles().at(selected_tile_);
             Tile& destination_tile = map_.getTiles().at(qr_pair);
@@ -270,7 +282,10 @@ void GameManager::onMouseClick(int x, int y){
         }
 
     } else {
-        std::cout << "Clicked outside the map!" << std::endl;
+        if(clickOnUI(x, y))
+            std::cout << "Clicked on UI" << std::endl;
+        else
+            std::cout << "Clicked on nothing" << std::endl;
     }   
 }
 

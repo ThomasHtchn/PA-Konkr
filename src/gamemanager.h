@@ -42,6 +42,9 @@ public:
 
     bool in_selection_;
     std::pair<int,int> selected_tile_;
+
+    bool buying_;
+    Entity entity_bought_;
 };
 
 #endif
