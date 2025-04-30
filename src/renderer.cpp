@@ -29,8 +29,18 @@ bool Renderer::init(){
         std::cerr << "Renderer creation failed: " << SDL_GetError() << std::endl;
         return false;
     }
+
     loadIcons();
 
+    if (TTF_Init() == -1) {
+        std::cerr << "TTF_Init error: " << TTF_GetError() << std::endl;
+    }
+    font_ = TTF_OpenFont("../assets/fonts/Arial.ttf", 24);
+    if (!font_) {
+        std::cerr << "Failed to load font: " << TTF_GetError() << std::endl;
+    }
+
+    initUiButtons();
     return true;
 }
 
@@ -73,6 +83,10 @@ void Renderer::cleanup(){
         }
     }
     textures_.clear();
+
+    TTF_CloseFont(font_);
+    TTF_Quit();
+
     SDL_Quit();
 }
 
@@ -86,6 +100,10 @@ int Renderer::getScreenWidth(){
 
 int Renderer::getScreenHeight(){
     return screen_height_;
+}
+
+std::vector<SDL_Rect> Renderer::getButtons() const{
+    return ui_buttons_;
 }
 
 std::pair<int, int> Renderer::hexToPixel(int q, int r, int size){
@@ -193,7 +211,62 @@ void Renderer::displaySprite(const Tile& tile, int x, int y){
     }
 }
 
-void Renderer::render(Map& map){
+void Renderer::drawText(std::string text, int x, int y){
+    SDL_Color text_color = {255, 255, 255};  // white
+    SDL_Surface* text_surface = TTF_RenderText_Solid(font_, text.c_str(), text_color);
+    SDL_Texture* text_texture = SDL_CreateTextureFromSurface(sdl_renderer_, text_surface);
+
+    // Then draw it
+    SDL_Rect textRect = {x, y, text_surface->w, text_surface->h};  // adjust position and size
+    SDL_RenderCopy(sdl_renderer_, text_texture, nullptr, &textRect);
+
+    SDL_FreeSurface(text_surface);
+    SDL_DestroyTexture(text_texture);  
+}
+
+void Renderer::initUiButtons(){
+    int buttons_pos_x = 200; 
+    int buttons_pos_y = screen_height_ - 85;
+    int btn_size = 32;
+
+    for(int i=0; i<5; i++){
+        ui_buttons_.push_back({buttons_pos_x, buttons_pos_y ,btn_size, btn_size});
+        buttons_pos_x += 60;
+    }
+    buttons_pos_x += 120;
+    ui_buttons_.push_back({buttons_pos_x, buttons_pos_y ,110, 40});
+}
+
+void Renderer::renderUI(const Player& player){
+    // Draw text: Money
+    int cost_offset = 40;
+    int money_pos_y = screen_height_ - 85;
+
+    std::string money_text = "Money: " + std::to_string(player.getMoney());
+    drawText(money_text, 10, money_pos_y); // Display player money
+
+    SDL_RenderCopy(sdl_renderer_, textures_[EntityType::VILLAGER], nullptr, &ui_buttons_[0]);
+    drawText("10", ui_buttons_[0].x, ui_buttons_[0].y + cost_offset);
+
+    SDL_RenderCopy(sdl_renderer_, textures_[EntityType::SPEARMAN], nullptr, &ui_buttons_[1]);
+    drawText("20", ui_buttons_[1].x, ui_buttons_[1].y + cost_offset);
+    
+    SDL_RenderCopy(sdl_renderer_, textures_[EntityType::KNIGHT], nullptr, &ui_buttons_[2]);
+    drawText("40", ui_buttons_[2].x, ui_buttons_[2].y + cost_offset);
+    
+    SDL_RenderCopy(sdl_renderer_, textures_[EntityType::SUPERKNIGHT], nullptr, &ui_buttons_[3]);
+    drawText("80", ui_buttons_[3].x, ui_buttons_[3].y + cost_offset);
+    
+    SDL_RenderCopy(sdl_renderer_, textures_[EntityType::TOWER], nullptr, &ui_buttons_[4]);
+    drawText("20", ui_buttons_[4].x, ui_buttons_[4].y + cost_offset);
+
+    SDL_SetRenderDrawColor(sdl_renderer_, 100, 100, 255, 255);
+    SDL_RenderFillRect(sdl_renderer_, &ui_buttons_[5]);
+    drawText("End turn", ui_buttons_[5].x + 10, ui_buttons_[5].y + 10);
+}
+
+
+void Renderer::render(Map& map, const Player& currentPlayer){
     clear();
 
     for(auto& [coord, tile] : map.getTiles()){
@@ -202,5 +275,12 @@ void Renderer::render(Map& map){
         drawFilledHexagon(x + screen_width_ / 2, y + screen_height_ / 2, tile_size_, getTileColor(tile));
         displaySprite(tile, x, y);
     }
+    // Menu bar
+    SDL_Rect menu_bar = {0, screen_height_ - 100, screen_width_, 100};
+    SDL_SetRenderDrawColor(sdl_renderer_, 50, 50, 50, 255);
+    SDL_RenderFillRect(sdl_renderer_, &menu_bar);
+
+    renderUI(currentPlayer);
+
     present();
 }

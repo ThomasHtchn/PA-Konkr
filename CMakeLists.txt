@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 find_package(SDL2 REQUIRED)
 #find_package(SDL2_image REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(SDL2_ttf REQUIRED)
 
 pkg_check_modules(SDL2_IMAGE REQUIRED SDL2_image)
 
@@ -25,6 +26,7 @@ target_include_directories(konkr PRIVATE
 target_link_libraries(konkr PRIVATE 
     ${SDL2_LIBRARIES}
     ${SDL2_IMAGE_LIBRARIES}
+    SDL2_ttf::SDL2_ttf
 )
 
 target_compile_definitions(konkr PRIVATE "SDL_MAIN_HANDLED")

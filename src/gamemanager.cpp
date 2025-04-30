@@ -27,9 +27,10 @@ void GameManager::run() {
             running_ = event_handler_.handleEvents(event_);
         }
 
-        renderer_.render(map_);
+        renderer_.render(map_, getCurrentPlayer());
         SDL_Delay(16);  // 16ms
     }
+    //renderer_.cleanup();
 }
 
 Cube GameManager::axialToCube(float q, float r) {
@@ -66,9 +67,39 @@ std::pair<int, int> GameManager::mouseToHex(int mouse_x, int mouse_y, int screen
     return {int(c.x), int(c.z)};  // axial (q, r)
 }
 
+bool GameManager::clickOnUI(int mouseX, int mouseY){
+    if (mouseY >= renderer_.getScreenHeight() - 100) {
+        if(mouseX >= 200 && mouseX <= 232){
+            // Buy Villager
+            std::cout << "buy villager" << std::endl;
+            //getCurrentPlayer().buyEntity(EntityType::VILLAGER);
+        } else if(mouseX >= 260 && mouseX <= 292){
+            // Buy Villager
+            std::cout << "buy spearman" << std::endl;
+        } else if(mouseX >= 320 && mouseX <= 352){
+            // Buy Villager
+            std::cout << "buy knight" << std::endl;
+        } else if(mouseX >= 380 && mouseX <= 412){
+            // Buy Villager
+            std::cout << "buy super knight" << std::endl;
+        } else if(mouseX >= 440 && mouseX <= 472){
+            // Buy Villager
+            std::cout << "buy tower" << std::endl;
+        } else if(mouseX >= 560 && mouseX <= 670){
+            // Buy Villager
+            std::cout << "End turn" << std::endl;
+        }
+        return true;
+    } else {
+        return false;
+    }
+}
+
+
 void GameManager::onMouseClick(int x, int y){
     std::cout << "Mouse clicked at (" << x << ", " << y << ")" << std::endl;
-
+    if(clickOnUI(x, y))
+        std::cout << "Clicked on UI" << std::endl;
     std::pair<int, int> qr_pair = mouseToHex(x, y, renderer_.getScreenWidth(), renderer_.getScreenHeight(), renderer_.getTileSize());
     std::cout << "Converted to hex coordinates: (" << qr_pair.first << ", " << qr_pair.second << ")" << std::endl;
 
@@ -260,7 +291,7 @@ std::vector<Entity> GameManager::getPlayerUnits(int playerId){
     return units;
 }
 
-Player& GameManager::getCurrentPlayer() {
+const Player& GameManager::getCurrentPlayer() const{
     return players_[current_player_];
 }
 

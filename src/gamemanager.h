@@ -27,7 +27,8 @@ public:
     std::vector<Entity> getPlayerUnits(int playerId);
     void initializePlayers(int numPlayers);
     void endTurn();
-    Player& getCurrentPlayer();
+    const Player& getCurrentPlayer() const;
+    bool clickOnUI(int mouseX, int mouseY);
 
 
     Map map_;

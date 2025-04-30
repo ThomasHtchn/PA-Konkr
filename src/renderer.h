@@ -5,8 +5,11 @@
 #include <SDL2/SDL_image.h>
 #include <unordered_map>
 #include <utility>
+#include <SDL_ttf.h>
+#include <string>
 #include "tile.h"
 #include "map.h"
+#include "player.h"
 
 class Renderer {
 public:
@@ -14,7 +17,7 @@ public:
     ~Renderer();
 
     bool init();
-    void render(Map& map);
+    void render(Map& map, const Player& currentPlayer);
     void clear();
     void present();
     void cleanup();
@@ -24,11 +27,17 @@ public:
     SDL_Color getTileColor(Tile tile);
     void displaySprite(const Tile& tile, int x, int y);
     void loadIcons();
+    void renderUI(const Player& player);
+    void drawText(std::string text, int x, int y);
+    void initUiButtons();
+    std::vector<SDL_Rect> getButtons() const;
 
 private:
     SDL_Window* window_;
     SDL_Renderer* sdl_renderer_;
     std::unordered_map<EntityType, SDL_Texture*> textures_;
+    std::vector<SDL_Rect> ui_buttons_;
+    TTF_Font* font_;
     int screen_width_;
     int screen_height_;
     int tile_size_;
