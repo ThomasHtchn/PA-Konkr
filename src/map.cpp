@@ -63,7 +63,7 @@ void Map::loadFromASCII(const std::string& filename){
                 //printf("%c (%d, %d)\n", c, q, r);
                 bool has_entity = false;
                 Entity ent;
-                int owner = 0;
+                int owner = -1;
                 TileType type;
                 if(c=='f'){
                     type = TileType::FOREST;
@@ -74,12 +74,12 @@ void Map::loadFromASCII(const std::string& filename){
                 else if (c == '1' || c == '2')
                 {
                     type = TileType::OWNED;
-                    owner = c - '0';
+                    owner = c - '0' -1;
                 }
                 else if (c == 'T' || c == 'U')
                 {
                     type = TileType::TOWN;
-                    owner = c - 'T' + 1; //T = player 1, U = player 2 ...
+                    owner = c - 'T'; //T = player 0, U = player 0 ...
                     has_entity = true;
                     ent.setType(EntityType::TOWN, 2, false);
                 }
@@ -87,7 +87,7 @@ void Map::loadFromASCII(const std::string& filename){
                 {
                     has_entity = true;
                     type = TileType::OWNED;
-                    owner = c - 'A' + 1;
+                    owner = c - 'A';
                 }
                 else
                 {
@@ -97,7 +97,7 @@ void Map::loadFromASCII(const std::string& filename){
                 tile.setTown(false);
                 tile.setOwner(owner);
 
-                if(owner != 0)
+                if(owner != -1)
                     std::cout << "owner id : " << owner << std::endl;
             
                 if(type == TileType::TOWN){

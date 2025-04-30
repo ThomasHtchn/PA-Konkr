@@ -32,14 +32,6 @@ void GameManager::run() {
     }
 }
 
-std::pair<int, int> GameManager::pixelToHex(int x, int y, int size){
-    float q = (std::sqrt(3.0f) / 3.0f * x - 1.0f / 3.0f * y) / size;
-    float r = (2.0f / 3.0f * y) / size;
-    int q_rounded = static_cast<int>(std::round(q));
-    int r_rounded = static_cast<int>(std::round(r));
-    return {q_rounded, r_rounded};
-}
-
 Cube GameManager::axialToCube(float q, float r) {
     float x = q;
     float z = r;
@@ -77,7 +69,6 @@ std::pair<int, int> GameManager::mouseToHex(int mouse_x, int mouse_y, int screen
 void GameManager::onMouseClick(int x, int y){
     std::cout << "Mouse clicked at (" << x << ", " << y << ")" << std::endl;
 
-    //auto [q, r] = pixelToHex(x, y, renderer_.getTileSize());
     std::pair<int, int> qr_pair = mouseToHex(x, y, renderer_.getScreenWidth(), renderer_.getScreenHeight(), renderer_.getTileSize());
     std::cout << "Converted to hex coordinates: (" << qr_pair.first << ", " << qr_pair.second << ")" << std::endl;
 
@@ -274,7 +265,7 @@ Player& GameManager::getCurrentPlayer() {
 }
 
 void GameManager::endTurn() {
-    current_player_ = ((current_player_ + 1) % players_.size()) + 1;
+    current_player_ = ((current_player_ + 1) % players_.size());
     std::cout << "Player " << current_player_ << "'s turn!" << std::endl;
     in_selection_ = false;
 }
