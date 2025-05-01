@@ -16,6 +16,7 @@ class Entity {
 public:
     Entity();
     Entity(EntityType type, int power, bool moveable);
+    Entity(int power, int ownerId);
     ~Entity();
 
     bool operator==(Entity const& other) const;

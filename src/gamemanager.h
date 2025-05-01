@@ -29,6 +29,10 @@ public:
     void endTurn();
     const Player& getCurrentPlayer() const;
     bool clickOnUI(int mouseX, int mouseY);
+    bool canCaptureWith(Tile tile, Entity entity);
+    void captureTile(Tile& destinationTile, Tile& originTile);
+    bool canMergeUnit(Tile& destinationTile, Tile& originTile);
+    void mergeUnit(Tile& destinationTile, Tile& originTile);
 
 
     Map map_;

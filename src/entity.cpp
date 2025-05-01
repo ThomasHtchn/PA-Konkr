@@ -1,7 +1,26 @@
 #include "entity.h"
+#include <cstdio>
+
 
 Entity::Entity(EntityType type, int power, bool moveable) : entity_type_(type), power_(power), moveable_(moveable) {}
 Entity::Entity(): entity_type_(EntityType::VILLAGER), power_(1), moveable_(true) {}
+
+Entity::Entity(int power, int ownerId) : power_(power), moveable_(true), player_id_(ownerId){
+    switch(power){
+        case 2:
+            entity_type_ = EntityType::SPEARMAN;
+            break;
+        case 3:
+            entity_type_ = EntityType::KNIGHT;
+            break;
+        case 4:
+            entity_type_ = EntityType::SUPERKNIGHT;
+            break;
+        default:
+            printf("Error : only use this constructor for merging units");
+    }
+}
+
 Entity::~Entity() = default;
 
 int Entity::getOwner() const{

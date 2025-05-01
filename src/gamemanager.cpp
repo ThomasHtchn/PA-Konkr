@@ -70,27 +70,26 @@ std::pair<int, int> GameManager::mouseToHex(int mouse_x, int mouse_y, int screen
 bool GameManager::clickOnUI(int mouseX, int mouseY){
     if (mouseY >= renderer_.getScreenHeight() - 100) {
         if(mouseX >= 200 && mouseX <= 232){
-            // Buy Villager
-            std::cout << "buy villager" << std::endl;
+            std::cout << "Buy villager" << std::endl;
             //Remove money from player
             //getCurrentPlayer().buyEntity(EntityType::VILLAGER);
             entity_bought_ = Entity(EntityType::VILLAGER, 1, true);
             entity_bought_.setOwner(current_player_);
             buying_ = true;
         } else if(mouseX >= 260 && mouseX <= 292){
-            // Buy Villager
+
             std::cout << "buy spearman" << std::endl;
         } else if(mouseX >= 320 && mouseX <= 352){
-            // Buy Villager
+
             std::cout << "buy knight" << std::endl;
         } else if(mouseX >= 380 && mouseX <= 412){
-            // Buy Villager
+
             std::cout << "buy super knight" << std::endl;
         } else if(mouseX >= 440 && mouseX <= 472){
-            // Buy Villager
+
             std::cout << "buy tower" << std::endl;
         } else if(mouseX >= 560 && mouseX <= 670){
-            // Buy Villager
+
             std::cout << "End turn" << std::endl;
         }
         in_selection_ = false;
@@ -100,14 +99,57 @@ bool GameManager::clickOnUI(int mouseX, int mouseY){
     }
 }
 
+bool GameManager::canCaptureWith(Tile tile, Entity entity){
+    if(tile.getType() == TileType::FOREST)
+        return false;
+    if(tile.getOwner() == -1)
+        return true;
+    if(tile.hasEntity() && tile.getEntity().getPower() >= entity.getPower())
+        return false;
+    // checks if a neighbor is protecting
+    for (Tile* t : map_.getNeighbors(tile.getQ(),tile.getR())){
+        if(t->hasEntity() && t->getOwner() != entity.getOwner()){
+            if(t->getEntity().getPower() >= entity.getPower())
+                return false;
+        }
+    }
+    return true;
+}
+
+void GameManager::captureTile(Tile& destinationTile, Tile& originTile){
+    destinationTile.setEntity(originTile.getEntity());
+    originTile.removeEntity();
+    in_selection_ = false;
+    destinationTile.setOwner(originTile.getOwner());
+    destinationTile.setType(TileType::OWNED);
+}
+
+bool GameManager::canMergeUnit(Tile& destinationTile, Tile& originTile){
+    if(destinationTile.getOwner() == originTile.getOwner()
+    && destinationTile.hasEntity()
+    && destinationTile.getEntity().getType() == originTile.getEntity().getType()
+    && (destinationTile.getQ() != originTile.getQ() || destinationTile.getR() != destinationTile.getR())
+    )
+        return true;
+    else
+        return false;
+}
+void GameManager::mergeUnit(Tile& destinationTile, Tile& originTile){
+    destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, originTile.getOwner()});
+    originTile.removeEntity();
+    destinationTile.setOwner(originTile.getOwner());
+    destinationTile.setType(TileType::OWNED);
+}
+
 
 void GameManager::onMouseClick(int x, int y){
-    std::cout << "Mouse clicked at (" << x << ", " << y << ")" << std::endl;
+    //std::cout << "Mouse clicked at (" << x << ", " << y << ")" << std::endl;
     std::pair<int, int> qr_pair = mouseToHex(x, y, renderer_.getScreenWidth(), renderer_.getScreenHeight(), renderer_.getTileSize());
-    std::cout << "Converted to hex coordinates: (" << qr_pair.first << ", " << qr_pair.second << ")" << std::endl;
+    //std::cout << "Converted to hex coordinates: (" << qr_pair.first << ", " << qr_pair.second << ")" << std::endl;
 
     auto it = map_.getTiles().find({qr_pair.first, qr_pair.second});
 
+    // Clicked on a map tile
     if (it != map_.getTiles().end()){
         auto clickedTile = it->second;
 
@@ -156,14 +198,17 @@ void GameManager::onMouseClick(int x, int y){
             return;
         }
 
+        // The player want to place what he bought
         if(buying_){
             Tile& destination_tile = map_.getTiles().at(qr_pair);
             destination_tile.setEntity(entity_bought_);
             destination_tile.setOwner(entity_bought_.getOwner());
             std::cout << "Placed entity" << std::endl;
             buying_ = false;
+            return;
         }
 
+        // The player a has a unit selected
         if(in_selection_){
             Tile& origin_tile = map_.getTiles().at(selected_tile_);
             Tile& destination_tile = map_.getTiles().at(qr_pair);
@@ -183,87 +228,36 @@ void GameManager::onMouseClick(int x, int y){
             }
             if(!can_move)
             {
-                in_selection_ = false; 
+                in_selection_ = false;
+                std::cout << "You can't move There" << std::endl;
                 return;
             }
-
-            for (Tile* t : map_.getNeighbors(destination_tile.getQ(),destination_tile.getR())){
-                if(t->hasEntity() && t->getEntity().getType() == EntityType::TOWN
-                    && t->getOwner() != origin_tile.getOwner()
-                    && origin_tile.getEntity().getPower()<2){
-                    protected_by_town = true;
-                    break;
+            // Clicked on his own territory
+            if(destination_tile.getOwner() == getCurrentPlayer().getId()){
+                if(destination_tile.hasEntity()){
+                    if(canMergeUnit(destination_tile, origin_tile)){
+                        std::cout << "Merging units" << std::endl;
+                        mergeUnit(destination_tile, origin_tile);
+                    }
+                }
+                else{
+                    std::cout << "Moving unit on my territory" << std::endl;
+                    captureTile(destination_tile, origin_tile);
                 }
             }
-            for (Tile* t : map_.getNeighbors(destination_tile.getQ(),destination_tile.getR())){
-                if(t->hasEntity() && t->getEntity().getType() == EntityType::TOWER
-                    && t->getOwner() != origin_tile.getOwner()
-                    && origin_tile.getEntity().getPower()<3){
-                    protected_by_tower = true;
-                    break;
-                }
+            // Clicked outside his territory
+            else if(canCaptureWith(destination_tile, origin_tile.getEntity())){
+                // Can capture new tile (neutral or enemy)
+                captureTile(destination_tile, origin_tile);
+                std::cout << "Captured new tile" << std::endl; 
             }
-            if(protected_by_town || protected_by_tower){
-                in_selection_ = false;
-                return;
+            else{
+                std::cout << "This tile is protected" << std::endl;
             }
-            // Check if the destination tile is empty and not a forest
-            if(!destination_tile.hasEntity() && destination_tile.getType() != TileType::FOREST){
-                destination_tile.setEntity(origin_tile.getEntity());
-                origin_tile.removeEntity();
-                in_selection_ = false;
-                destination_tile.setOwner(origin_tile.getOwner());
-                destination_tile.setType(TileType::OWNED);
-            }
-            // Check if the destination tile has an entity of the same type of the same player and that the origin != dest
-            else if(destination_tile.hasEntity() && destination_tile.getEntity() == origin_tile.getEntity() && destination_tile.getQ() != origin_tile.getQ())
-            {
-                Entity destination_entity = destination_tile.getEntity() ;
-                if(destination_tile.getEntity().getType() == EntityType::VILLAGER )
-                {
-                    destination_tile.setEntity(Entity{EntityType::SPEARMAN, 2, true});
-                    origin_tile.removeEntity();
-                    in_selection_ = false;
-                    destination_tile.setOwner(origin_tile.getOwner());
-                    destination_tile.setType(TileType::OWNED);
-                }
-                else if(destination_tile.getEntity().getType() == EntityType::SPEARMAN )
-                {
-                    destination_tile.setEntity(Entity{EntityType::KNIGHT, 3 , true});
-                    origin_tile.removeEntity();
-                    in_selection_ = false;
-                    destination_tile.setOwner(origin_tile.getOwner());
-                    destination_tile.setType(TileType::OWNED);
-                }
-                else if(destination_tile.getEntity().getType() == EntityType::KNIGHT )
-                {
-                    destination_tile.setEntity(Entity{EntityType::SUPERKNIGHT, 4 , true});
-                    origin_tile.removeEntity();
-                    in_selection_ = false;
-                    destination_tile.setOwner(origin_tile.getOwner());
-                    destination_tile.setType(TileType::OWNED);
-                }
-            }
-            // Check if the destination tile has an entity of the enemy 
-            else if (destination_tile.hasEntity() && destination_tile.getEntity().getOwner() != origin_tile.getOwner()){
-                if (origin_tile.getEntity().getPower() > destination_tile.getEntity().getPower()){
-                    destination_tile.setEntity(origin_tile.getEntity());
-                    origin_tile.removeEntity();
-                    in_selection_ = false;
-                    destination_tile.setOwner(origin_tile.getOwner());
-                    destination_tile.setType(TileType::OWNED);
-
-                }
-                
-            }
-            in_selection_ = false;
-
-            std::cout << "Did you move?" << std::endl;  
-        
-                
+            in_selection_ = false;         
         }
         else{
-            std::cout << "Clicked on tile at (" << clickedTile.getQ() << ", " << clickedTile.getR() << ")" << std::endl;
+            //std::cout << "Clicked on tile at (" << clickedTile.getQ() << ", " << clickedTile.getR() << ")" << std::endl;
             TileType type = clickedTile.getType();
             switch (type) {
                 case TileType::WATER:    printf("WATER\n"); break;
