@@ -1,5 +1,6 @@
 #include "entity.h"
 #include <cstdio>
+#include <iostream>
 
 
 Entity::Entity(EntityType type, int power, bool moveable) : entity_type_(type), power_(power), moveable_(moveable) {}
@@ -18,6 +19,22 @@ Entity::Entity(int power, int ownerId) : power_(power), moveable_(true), player_
             break;
         default:
             printf("Error : only use this constructor for merging units");
+    }
+}
+
+Entity::Entity(EntityType type) : entity_type_(type){
+    switch(type){
+        case EntityType::VILLAGER:
+            power_ = 1;
+            moveable_ = true;
+            break;
+        case EntityType::SPEARMAN:
+            power_ = 2;
+            moveable_ = true;
+            break;
+        default:
+            std::cout << "Error Entity constructor" << std::endl;
+            break;
     }
 }
 

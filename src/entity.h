@@ -17,6 +17,7 @@ public:
     Entity();
     Entity(EntityType type, int power, bool moveable);
     Entity(int power, int ownerId);
+    Entity(EntityType type);
     ~Entity();
 
     bool operator==(Entity const& other) const;

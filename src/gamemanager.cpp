@@ -67,47 +67,48 @@ std::pair<int, int> GameManager::mouseToHex(int mouse_x, int mouse_y, int screen
     return {int(c.x), int(c.z)};  // axial (q, r)
 }
 
+void GameManager::BuyEntity(Player& player, EntityType type, int price){
+    if(player.getMoney() >= price){
+        entity_bought_ = Entity(type);
+        entity_bought_.setOwner(player.getId());
+        buying_ = true;
+        in_selection_ = false;
+        player.buyUnit(price);
+        std::cout << "Bought new unit" << std::endl;
+    }
+    else{
+        std::cout << "You don't have enough money" << std::endl;
+    }
+}
+
 bool GameManager::clickOnUI(int mouseX, int mouseY){
     std::cout << "What am i buying?" << std::endl;
     if (mouseY >= renderer_.getScreenHeight() - 100) {
         if(mouseX >= 200 && mouseX <= 232){
-            std::cout << "Buy villager" << std::endl;
-            //Remove money from player
-            //getCurrentPlayer().buyEntity(EntityType::VILLAGER);
-            entity_bought_ = Entity(EntityType::VILLAGER, 1, true);
-            entity_bought_.setOwner(current_player_);
-            buying_ = true;
+            // buy Villager
+            BuyEntity(getCurrentPlayer(), EntityType::VILLAGER, 10);
 
         } else if(mouseX >= 260 && mouseX <= 292){
-            std::cout << "buy spearman" << std::endl;
-            entity_bought_ = Entity(EntityType::SPEARMAN, 2, true);
-            entity_bought_.setOwner(current_player_);
-            buying_ = true;
+            //std::cout << "buy spearman" << std::endl;
+            BuyEntity(getCurrentPlayer(), EntityType::SPEARMAN, 20);
 
         } else if(mouseX >= 320 && mouseX <= 352){
-            std::cout << "buy knight" << std::endl;
-            entity_bought_ = Entity(EntityType::KNIGHT, 3, true);
-            entity_bought_.setOwner(current_player_);
-            buying_ = true;
+            //std::cout << "buy knight" << std::endl;
+            BuyEntity(getCurrentPlayer(), EntityType::KNIGHT, 40);
 
         } else if(mouseX >= 380 && mouseX <= 412){
-            std::cout << "buy super knight" << std::endl;
-            entity_bought_ = Entity(EntityType::SUPERKNIGHT, 4, true);
-            entity_bought_.setOwner(current_player_);
-            buying_ = true;
+            //std::cout << "buy super knight" << std::endl;
+            BuyEntity(getCurrentPlayer(), EntityType::SUPERKNIGHT, 80);
 
         } else if(mouseX >= 440 && mouseX <= 472){
-            std::cout << "buy tower" << std::endl;
-            entity_bought_ = Entity(EntityType::TOWER, 2, false);
-            entity_bought_.setOwner(current_player_);
-            buying_ = true;
+            //std::cout << "buy tower" << std::endl;
+            BuyEntity(getCurrentPlayer(), EntityType::TOWER, 20);
 
-        } else if(mouseX >= 560 && mouseX <= 670){
+        } else if(mouseX >= 620 && mouseX <= 730){
             std::cout << "End turn" << std::endl;
             endTurn();
 
         }
-        in_selection_ = false;
         return true;
     } else {
         return false;
@@ -185,6 +186,22 @@ bool GameManager::canMergeWithNewUnit(Tile destinationTile, Entity entity){
         return true;
     else
         return false;
+}
+
+void GameManager::payPlayers(){
+    std::cout << "Paying players" << std::endl;
+    for(Player& player : players_){
+        int count = 0;
+        for(const auto& [pos, tile] : map_.getTiles()){
+            if(tile.getOwner() == player.getId()){
+                count++;
+                if(tile.hasEntity()){
+                    count -= tile.getEntity().getPower();
+                }
+            }
+        }
+        player.getPaid(count);
+    }
 }
 
 
@@ -369,7 +386,7 @@ std::vector<Entity> GameManager::getPlayerUnits(int playerId){
     return units;
 }
 
-const Player& GameManager::getCurrentPlayer() const{
+Player& GameManager::getCurrentPlayer(){
     return players_[current_player_];
 }
 
@@ -377,4 +394,9 @@ void GameManager::endTurn() {
     current_player_ = ((current_player_ + 1) % players_.size());
     std::cout << "Player " << current_player_ << "'s turn!" << std::endl;
     in_selection_ = false;
+    buying_ = false;
+    // End of round if it's first player turn
+    if(current_player_ == 0){
+        payPlayers();
+    }
 }

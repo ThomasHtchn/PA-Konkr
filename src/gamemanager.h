@@ -27,7 +27,7 @@ public:
     std::vector<Entity> getPlayerUnits(int playerId);
     void initializePlayers(int numPlayers);
     void endTurn();
-    const Player& getCurrentPlayer() const;
+    Player& getCurrentPlayer();
     bool clickOnUI(int mouseX, int mouseY);
     bool canCaptureWith(Tile tile, Entity entity);
     void captureTile(Tile& destinationTile, Tile& originTile);
@@ -37,6 +37,8 @@ public:
     void placeNewUnit(Tile& destinationTile, Entity entity);
     void mergeNewUnit(Tile& destinationTile);
     bool canMergeWithNewUnit(Tile destinationTile, Entity entity);
+    void payPlayers();
+    void BuyEntity(Player& player, EntityType type, int price);
 
 
     Map map_;

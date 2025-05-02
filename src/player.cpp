@@ -24,3 +24,10 @@ int Player::setMoney(int money) {
     return money_;
 }
 
+void Player::getPaid(int amount){
+  money_ += amount;
+}
+
+void Player::buyUnit(int amount){
+  money_ -= amount;
+}

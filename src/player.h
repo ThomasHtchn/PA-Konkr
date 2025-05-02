@@ -18,6 +18,7 @@ public:
     int setMoney(int money);
     void getPaid(int amount);
     void buyUnit(EntityType unitType);
+    void buyUnit(int amount);
 
 protected:
     const int id_;
