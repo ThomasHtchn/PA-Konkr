@@ -77,21 +77,35 @@ bool GameManager::clickOnUI(int mouseX, int mouseY){
             entity_bought_ = Entity(EntityType::VILLAGER, 1, true);
             entity_bought_.setOwner(current_player_);
             buying_ = true;
+
         } else if(mouseX >= 260 && mouseX <= 292){
-
             std::cout << "buy spearman" << std::endl;
+            entity_bought_ = Entity(EntityType::SPEARMAN, 2, true);
+            entity_bought_.setOwner(current_player_);
+            buying_ = true;
+
         } else if(mouseX >= 320 && mouseX <= 352){
-
             std::cout << "buy knight" << std::endl;
+            entity_bought_ = Entity(EntityType::KNIGHT, 3, true);
+            entity_bought_.setOwner(current_player_);
+            buying_ = true;
+
         } else if(mouseX >= 380 && mouseX <= 412){
-
             std::cout << "buy super knight" << std::endl;
+            entity_bought_ = Entity(EntityType::SUPERKNIGHT, 4, true);
+            entity_bought_.setOwner(current_player_);
+            buying_ = true;
+
         } else if(mouseX >= 440 && mouseX <= 472){
-
             std::cout << "buy tower" << std::endl;
-        } else if(mouseX >= 560 && mouseX <= 670){
+            entity_bought_ = Entity(EntityType::TOWER, 2, false);
+            entity_bought_.setOwner(current_player_);
+            buying_ = true;
 
+        } else if(mouseX >= 560 && mouseX <= 670){
             std::cout << "End turn" << std::endl;
+            endTurn();
+
         }
         in_selection_ = false;
         return true;
