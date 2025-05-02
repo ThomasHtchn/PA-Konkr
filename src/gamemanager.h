@@ -39,6 +39,7 @@ public:
     bool canMergeWithNewUnit(Tile destinationTile, Entity entity);
     void payPlayers();
     void BuyEntity(Player& player, EntityType type, int price);
+    void resetUnitsMove();
 
 
     Map map_;

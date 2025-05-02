@@ -22,7 +22,7 @@ Entity::Entity(int power, int ownerId) : power_(power), moveable_(true), player_
     }
 }
 
-Entity::Entity(EntityType type) : entity_type_(type){
+Entity::Entity(EntityType type) : entity_type_(type), moved_(false){
     switch(type){
         case EntityType::VILLAGER:
             power_ = 1;
@@ -31,6 +31,18 @@ Entity::Entity(EntityType type) : entity_type_(type){
         case EntityType::SPEARMAN:
             power_ = 2;
             moveable_ = true;
+            break;
+        case EntityType::KNIGHT:
+            power_ = 3;
+            moveable_ = true;
+            break;
+        case EntityType::SUPERKNIGHT:
+            power_ = 4;
+            moveable_ = true;
+            break;
+        case EntityType::TOWER:
+            power_ = 2;
+            moveable_ = false;
             break;
         default:
             std::cout << "Error Entity constructor" << std::endl;
@@ -69,4 +81,12 @@ bool Entity::operator==(Entity const& other) const{
 
 bool Entity::operator!=(Entity const& other) const {
     return !(*this == other);
+}
+
+void Entity::setMoved(bool value){
+    moved_ = value;
+}
+
+bool Entity::alreadyMoved(){
+    return moved_;
 }

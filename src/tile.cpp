@@ -44,7 +44,7 @@ void Tile::setEntity(Entity entity){
 bool Tile::hasEntity() const{
     return has_entity_;
 }
-Entity Tile::getEntity() const{
+Entity& Tile::getEntity(){
     return entity_;
 }
 void Tile::removeEntity(){

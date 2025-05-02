@@ -25,7 +25,7 @@ public:
     int getScreenWidth();
     int getScreenHeight();
     SDL_Color getTileColor(Tile tile);
-    void displaySprite(const Tile& tile, int x, int y);
+    void displaySprite(Tile& tile, int x, int y);
     void loadIcons();
     void renderUI(const Player& player);
     void drawText(std::string text, int x, int y);

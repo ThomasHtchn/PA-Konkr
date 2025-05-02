@@ -29,7 +29,7 @@ public:
     bool isTown();
     void setEntity(Entity entity);
     bool hasEntity() const;
-    Entity getEntity() const;
+    Entity& getEntity();
     void removeEntity();
 
 private:

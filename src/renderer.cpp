@@ -199,7 +199,7 @@ SDL_Color Renderer::getTileColor(Tile tile){
     return color;
 }
 
-void Renderer::displaySprite(const Tile& tile, int x, int y){
+void Renderer::displaySprite(Tile& tile, int x, int y){
     if (tile.hasEntity()) {
         SDL_Rect dst;
         dst.w = 32; // width of the sprite

@@ -152,6 +152,7 @@ void GameManager::captureTile(Tile& destinationTile, Tile& originTile){
     in_selection_ = false;
     destinationTile.setOwner(originTile.getOwner());
     destinationTile.setType(TileType::OWNED);
+    destinationTile.getEntity().setMoved(true);
 }
 
 bool GameManager::canMergeUnit(Tile destinationTile, Tile originTile){
@@ -171,6 +172,7 @@ void GameManager::mergeUnit(Tile& destinationTile, Tile& originTile){
     destinationTile.setType(TileType::OWNED);
 }
 void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
+    entity.setMoved(true);
     destinationTile.setEntity(entity);
     destinationTile.setOwner(entity.getOwner());
     destinationTile.setType(TileType::OWNED);
@@ -192,7 +194,7 @@ void GameManager::payPlayers(){
     std::cout << "Paying players" << std::endl;
     for(Player& player : players_){
         int count = 0;
-        for(const auto& [pos, tile] : map_.getTiles()){
+        for(auto& [pos, tile] : map_.getTiles()){
             if(tile.getOwner() == player.getId()){
                 count++;
                 if(tile.hasEntity()){
@@ -204,6 +206,13 @@ void GameManager::payPlayers(){
     }
 }
 
+void GameManager::resetUnitsMove(){
+    for(auto& [pos, tile] : map_.getTiles()){
+        if(tile.hasEntity() && tile.getEntity().isMoveable()){
+            tile.getEntity().setMoved(false);
+        }
+    }
+}
 
 void GameManager::onMouseClick(int x, int y){
     //std::cout << "Mouse clicked at (" << x << ", " << y << ")" << std::endl;
@@ -296,7 +305,7 @@ void GameManager::onMouseClick(int x, int y){
             else if(canCaptureWith(destination_tile, entity_bought_)){
                 // Can capture new tile (neutral or enemy)
                 placeNewUnit(destination_tile, entity_bought_);
-                std::cout << "Captured new tile with new unit" << std::endl; 
+                std::cout << "Captured new tile with new unit" << std::endl;
             }
             else{
                 std::cout << "Can't place unit there" << std::endl;
@@ -356,10 +365,13 @@ void GameManager::onMouseClick(int x, int y){
                 case TileType::PLAYABLE: printf("PLAYABLE\n"); break;
                 default:                 printf("UNKNOWN\n");
             }
-            if(clickedTile.hasEntity() && clickedTile.getEntity().isMoveable()){
+            if(clickedTile.hasEntity() && clickedTile.getEntity().isMoveable() && !clickedTile.getEntity().alreadyMoved()){
                 std::cout << "Selected unit of power " << clickedTile.getEntity().getPower() << std::endl;
                 in_selection_ = true;
                 selected_tile_ = {clickedTile.getQ(), clickedTile.getR()};
+            }
+            else{
+                std::cout << "This unit can't or has already moved" << std::endl;
             }
         }
 
@@ -378,7 +390,7 @@ void GameManager::onKeyPress(SDL_Keycode key){
 
 std::vector<Entity> GameManager::getPlayerUnits(int playerId){
     std::vector<Entity> units;
-    for (const auto& [coord, tile] : map_.getTiles()) {
+    for (auto& [coord, tile] : map_.getTiles()) {
         if(tile.hasEntity() && tile.getEntity().getOwner() == playerId){
             units.push_back(tile.getEntity());
         }
@@ -398,5 +410,6 @@ void GameManager::endTurn() {
     // End of round if it's first player turn
     if(current_player_ == 0){
         payPlayers();
+        resetUnitsMove();
     }
 }
