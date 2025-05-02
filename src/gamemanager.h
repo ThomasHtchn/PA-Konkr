@@ -31,8 +31,12 @@ public:
     bool clickOnUI(int mouseX, int mouseY);
     bool canCaptureWith(Tile tile, Entity entity);
     void captureTile(Tile& destinationTile, Tile& originTile);
-    bool canMergeUnit(Tile& destinationTile, Tile& originTile);
+    bool canMergeUnit(Tile destinationTile, Tile originTile);
     void mergeUnit(Tile& destinationTile, Tile& originTile);
+    bool canMoveThere(Tile& destinationTile, int playerId);
+    void placeNewUnit(Tile& destinationTile, Entity entity);
+    void mergeNewUnit(Tile& destinationTile);
+    bool canMergeWithNewUnit(Tile destinationTile, Entity entity);
 
 
     Map map_;

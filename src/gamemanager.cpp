@@ -9,8 +9,8 @@ GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), even
 GameManager::~GameManager() = default;
 
 void GameManager::initializePlayers(int numPlayers) {
-    for (int i = 0; i < numPlayers; ++i) {
-        players_.push_back(Player(i+1));
+    for (int i = 0; i < numPlayers; i++) {
+        players_.push_back(Player(i));
     }
 }
 
@@ -68,6 +68,7 @@ std::pair<int, int> GameManager::mouseToHex(int mouse_x, int mouse_y, int screen
 }
 
 bool GameManager::clickOnUI(int mouseX, int mouseY){
+    std::cout << "What am i buying?" << std::endl;
     if (mouseY >= renderer_.getScreenHeight() - 100) {
         if(mouseX >= 200 && mouseX <= 232){
             std::cout << "Buy villager" << std::endl;
@@ -99,6 +100,20 @@ bool GameManager::clickOnUI(int mouseX, int mouseY){
     }
 }
 
+bool GameManager::canMoveThere(Tile& destinationTile, int playerId){
+    auto neighbors = map_.getNeighborsOfPlayer(playerId);
+
+    bool can_move = false ;
+    for (Tile* t : neighbors){
+        if(t->getQ() == destinationTile.getQ()&&
+           t->getR() == destinationTile.getR()){
+            can_move = true;
+            break;
+           }
+    }
+    return can_move;
+}
+
 bool GameManager::canCaptureWith(Tile tile, Entity entity){
     if(tile.getType() == TileType::FOREST)
         return false;
@@ -124,7 +139,7 @@ void GameManager::captureTile(Tile& destinationTile, Tile& originTile){
     destinationTile.setType(TileType::OWNED);
 }
 
-bool GameManager::canMergeUnit(Tile& destinationTile, Tile& originTile){
+bool GameManager::canMergeUnit(Tile destinationTile, Tile originTile){
     if(destinationTile.getOwner() == originTile.getOwner()
     && destinationTile.hasEntity()
     && destinationTile.getEntity().getType() == originTile.getEntity().getType()
@@ -139,6 +154,23 @@ void GameManager::mergeUnit(Tile& destinationTile, Tile& originTile){
     originTile.removeEntity();
     destinationTile.setOwner(originTile.getOwner());
     destinationTile.setType(TileType::OWNED);
+}
+void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
+    destinationTile.setEntity(entity);
+    destinationTile.setOwner(entity.getOwner());
+    destinationTile.setType(TileType::OWNED);
+}
+void GameManager::mergeNewUnit(Tile& destinationTile){
+    destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, destinationTile.getOwner()});
+}
+bool GameManager::canMergeWithNewUnit(Tile destinationTile, Entity entity){
+    if(destinationTile.getOwner() == entity.getOwner()
+    && destinationTile.hasEntity()
+    && destinationTile.getEntity().getType() == entity.getType()
+    )
+        return true;
+    else
+        return false;
 }
 
 
@@ -198,12 +230,50 @@ void GameManager::onMouseClick(int x, int y){
             return;
         }
 
+        if(!buying_ && !in_selection_ && clickedTile.getEntity().getOwner() != current_player_){
+            std::cout << "It's player "  << current_player_ << "'s turn" << std::endl;
+            return;
+        }
+
         // The player want to place what he bought
         if(buying_){
             Tile& destination_tile = map_.getTiles().at(qr_pair);
-            destination_tile.setEntity(entity_bought_);
-            destination_tile.setOwner(entity_bought_.getOwner());
-            std::cout << "Placed entity" << std::endl;
+            std::cout << "Player id : " << getCurrentPlayer().getId() << std::endl;
+            if(!canMoveThere(destination_tile, getCurrentPlayer().getId()))
+            {
+                buying_ = false;
+                std::cout << "You can't move There with your new unit" << std::endl;
+                // Refund player
+                return;
+            }
+            if(destination_tile.getOwner() == getCurrentPlayer().getId()){
+                if(destination_tile.hasEntity()){
+                    if(canMergeWithNewUnit(destination_tile, entity_bought_)){
+                        std::cout << "Merging with new unit" << std::endl;
+                        mergeNewUnit(destination_tile);
+                    }
+                    else{
+                        std::cout << "You can't merge units of different power: " << destination_tile.getEntity().getPower() << " and " << entity_bought_.getPower() << std::endl;
+                    }
+                }
+                else{
+                    std::cout << "Placing unit on my territory" << std::endl;
+                    placeNewUnit(destination_tile, entity_bought_);
+                }
+            }
+            // Clicked outside his territory
+            else if(canCaptureWith(destination_tile, entity_bought_)){
+                // Can capture new tile (neutral or enemy)
+                placeNewUnit(destination_tile, entity_bought_);
+                std::cout << "Captured new tile with new unit" << std::endl; 
+            }
+            else{
+                std::cout << "Can't place unit there" << std::endl;
+                // Refund player
+            }
+            // destination_tile.setEntity(entity_bought_);
+            // destination_tile.setOwner(entity_bought_.getOwner());
+            // std::cout << "Placed entity" << std::endl;
             buying_ = false;
             return;
         }
@@ -213,27 +283,14 @@ void GameManager::onMouseClick(int x, int y){
             Tile& origin_tile = map_.getTiles().at(selected_tile_);
             Tile& destination_tile = map_.getTiles().at(qr_pair);
 
-            int owner = origin_tile.getOwner();
-            auto neighbors = map_.getNeighborsOfPlayer(owner);
-
-            bool protected_by_town = false;
-            bool protected_by_tower = false;
-            bool can_move = false ;
-            for (Tile* t : neighbors){
-                if(t->getQ() == destination_tile.getQ()&&
-                   t->getR() == destination_tile.getR()){
-                    can_move = true;
-                    break;
-                   }
-            }
-            if(!can_move)
+            if(!canMoveThere(destination_tile, origin_tile.getOwner()))
             {
                 in_selection_ = false;
                 std::cout << "You can't move There" << std::endl;
                 return;
             }
             // Clicked on his own territory
-            if(destination_tile.getOwner() == getCurrentPlayer().getId()){
+            if(destination_tile.getOwner() == origin_tile.getOwner()){
                 if(destination_tile.hasEntity()){
                     if(canMergeUnit(destination_tile, origin_tile)){
                         std::cout << "Merging units" << std::endl;
@@ -252,7 +309,7 @@ void GameManager::onMouseClick(int x, int y){
                 std::cout << "Captured new tile" << std::endl; 
             }
             else{
-                std::cout << "This tile is protected" << std::endl;
+                std::cout << "This tile is inaccessible/protected" << std::endl;
             }
             in_selection_ = false;         
         }
@@ -276,10 +333,8 @@ void GameManager::onMouseClick(int x, int y){
         }
 
     } else {
-        if(clickOnUI(x, y))
-            std::cout << "Clicked on UI" << std::endl;
-        else
-            std::cout << "Clicked on nothing" << std::endl;
+        if(!clickOnUI(x, y))
+            std::cout << "Clicked on nothing" << std::endl;         
     }   
 }
 
