@@ -73,12 +73,24 @@ void GameManager::BuyEntity(Player& player, EntityType type, int price){
         entity_bought_.setOwner(player.getId());
         buying_ = true;
         in_selection_ = false;
-        player.buyUnit(price);
+        //player.buyUnit(price);
         std::cout << "Bought new unit" << std::endl;
     }
     else{
         std::cout << "You don't have enough money" << std::endl;
     }
+}
+
+void GameManager::debitPlayer(Player& player, EntityType type){
+    switch(type){
+        case EntityType::VILLAGER: player.buyUnit(10); break;
+        case EntityType::TOWER: player.buyUnit(20); break;
+        case EntityType::SPEARMAN: player.buyUnit(20); break;
+        case EntityType::KNIGHT: player.buyUnit(40); break;
+        case EntityType::SUPERKNIGHT: player.buyUnit(80); break;
+        default: std::cout << "Error debit player: entity type unkown" << std::endl; break;
+    }
+    std::cout << "Player debited" << std::endl;
 }
 
 bool GameManager::clickOnUI(int mouseX, int mouseY){
@@ -176,9 +188,11 @@ void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
     destinationTile.setEntity(entity);
     destinationTile.setOwner(entity.getOwner());
     destinationTile.setType(TileType::OWNED);
+    debitPlayer(getCurrentPlayer(), entity.getType());
 }
 void GameManager::mergeNewUnit(Tile& destinationTile){
     destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, destinationTile.getOwner()});
+    debitPlayer(getCurrentPlayer(), destinationTile.getEntity().getType());
 }
 bool GameManager::canMergeWithNewUnit(Tile destinationTile, Entity entity){
     if(destinationTile.getOwner() == entity.getOwner()
@@ -190,6 +204,19 @@ bool GameManager::canMergeWithNewUnit(Tile destinationTile, Entity entity){
         return false;
 }
 
+void GameManager::mutinateTroups(Player& player){
+    for(auto& [pos, tile] : map_.getTiles()){
+        if(tile.getOwner() == player.getId()){
+            if(tile.hasEntity()){
+                EntityType t = tile.getEntity().getType();
+                if(t == EntityType::VILLAGER || t == EntityType::SPEARMAN || t == EntityType::KNIGHT || t == EntityType::SUPERKNIGHT){
+                    tile.setEntity(Entity{EntityType::BANDIT});
+                }
+            }
+        }
+    } 
+}
+
 void GameManager::payPlayers(){
     std::cout << "Paying players" << std::endl;
     for(Player& player : players_){
@@ -198,11 +225,25 @@ void GameManager::payPlayers(){
             if(tile.getOwner() == player.getId()){
                 count++;
                 if(tile.hasEntity()){
-                    count -= tile.getEntity().getPower();
+                    switch(tile.getEntity().getType()){
+                        case EntityType::BANDIT: count--; break;
+                        case EntityType::CAMP: count--; break;
+                        case EntityType::VILLAGER: count -= 2; break;
+                        case EntityType::TOWER: count -= 2; break;
+                        case EntityType::SPEARMAN: count -= 6; break;
+                        case EntityType::KNIGHT: count -= 18; break;
+                        case EntityType::SUPERKNIGHT: count -= 54; break;
+                        default: break;
+                    }
                 }
             }
         }
         player.getPaid(count);
+        if(player.getMoney() < 0){
+            //Mutinate troups
+            mutinateTroups(player);
+            player.setMoney(0);
+        }
     }
 }
 
@@ -270,7 +311,7 @@ void GameManager::onMouseClick(int x, int y){
             return;
         }
 
-        if(!buying_ && !in_selection_ && clickedTile.getEntity().getOwner() != current_player_){
+        if(!buying_ && !in_selection_ && clickedTile.hasEntity() && clickedTile.getEntity().getOwner() != current_player_){
             std::cout << "It's player "  << current_player_ << "'s turn" << std::endl;
             return;
         }
@@ -283,11 +324,10 @@ void GameManager::onMouseClick(int x, int y){
             {
                 buying_ = false;
                 std::cout << "You can't move There with your new unit" << std::endl;
-                // Refund player
                 return;
             }
             if(destination_tile.getOwner() == getCurrentPlayer().getId()){
-                if(destination_tile.hasEntity()){
+                if(destination_tile.hasEntity() && destination_tile.getEntity().getType() != EntityType::BANDIT){
                     if(canMergeWithNewUnit(destination_tile, entity_bought_)){
                         std::cout << "Merging with new unit" << std::endl;
                         mergeNewUnit(destination_tile);
@@ -309,11 +349,7 @@ void GameManager::onMouseClick(int x, int y){
             }
             else{
                 std::cout << "Can't place unit there" << std::endl;
-                // Refund player
             }
-            // destination_tile.setEntity(entity_bought_);
-            // destination_tile.setOwner(entity_bought_.getOwner());
-            // std::cout << "Placed entity" << std::endl;
             buying_ = false;
             return;
         }
@@ -331,7 +367,7 @@ void GameManager::onMouseClick(int x, int y){
             }
             // Clicked on his own territory
             if(destination_tile.getOwner() == origin_tile.getOwner()){
-                if(destination_tile.hasEntity()){
+                if(destination_tile.hasEntity() && destination_tile.getEntity().getType() != EntityType::BANDIT){
                     if(canMergeUnit(destination_tile, origin_tile)){
                         std::cout << "Merging units" << std::endl;
                         mergeUnit(destination_tile, origin_tile);
@@ -365,13 +401,23 @@ void GameManager::onMouseClick(int x, int y){
                 case TileType::PLAYABLE: printf("PLAYABLE\n"); break;
                 default:                 printf("UNKNOWN\n");
             }
-            if(clickedTile.hasEntity() && clickedTile.getEntity().isMoveable() && !clickedTile.getEntity().alreadyMoved()){
-                std::cout << "Selected unit of power " << clickedTile.getEntity().getPower() << std::endl;
-                in_selection_ = true;
-                selected_tile_ = {clickedTile.getQ(), clickedTile.getR()};
+            if(clickedTile.hasEntity()){
+                if(clickedTile.getEntity().isMoveable()){
+                    if(!clickedTile.getEntity().alreadyMoved()){
+                        std::cout << "Selected unit of power " << clickedTile.getEntity().getPower() << std::endl;
+                        in_selection_ = true;
+                        selected_tile_ = {clickedTile.getQ(), clickedTile.getR()};
+                    }
+                    else{
+                        std::cout << "This unit has already moved" << std::endl;
+                    }
+                }
+                else{
+                    std::cout << "This unit can't be moved" << std::endl;
+                }
             }
             else{
-                std::cout << "This unit can't or has already moved" << std::endl;
+                std::cout << "This tile is empty" << std::endl;
             }
         }
 

@@ -40,6 +40,8 @@ public:
     void payPlayers();
     void BuyEntity(Player& player, EntityType type, int price);
     void resetUnitsMove();
+    void debitPlayer(Player& player, EntityType type);
+    void mutinateTroups(Player& player);
 
 
     Map map_;
