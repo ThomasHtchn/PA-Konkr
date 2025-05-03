@@ -326,51 +326,6 @@ void GameManager::onMouseClick(int x, int y){
     if (it != map_.getTiles().end()){
         auto clickedTile = it->second;
 
-        // pour tester les fonctionalités 
-        bool ctrlHeld = (SDL_GetModState() & KMOD_CTRL);
-        if (ctrlHeld) {
-            std::pair<int, int> qr = mouseToHex(
-                x, y,
-                renderer_.getScreenWidth(),
-                renderer_.getScreenHeight(),
-                renderer_.getTileSize());
-
-            auto it = map_.getTiles().find({qr.first, qr.second});
-            if (it != map_.getTiles().end()) {
-                Tile& clicked = it->second;
-
-                // place a tower only on empty, non-forest tiles
-                if (!clicked.hasEntity() && clicked.getType() != TileType::FOREST) {
-                    clicked.setEntity(Entity{EntityType::TOWER,  3, false});
-                    clicked.setOwner(current_player_);
-                    clicked.setType(TileType::OWNED);
-                }
-            }
-            return;
-        }
-
-        bool shiftHeld = (SDL_GetModState() & KMOD_LSHIFT);
-        if (shiftHeld) {
-            std::pair<int, int> qr = mouseToHex(
-                x, y,
-                renderer_.getScreenWidth(),
-                renderer_.getScreenHeight(),
-                renderer_.getTileSize());
-
-            auto it = map_.getTiles().find({qr.first, qr.second});
-            if (it != map_.getTiles().end()) {
-                Tile& clicked = it->second;
-
-                // place a tower only on empty, non-forest tiles
-                if (!clicked.hasEntity() && clicked.getType() != TileType::FOREST) {
-                    clicked.setEntity(Entity{EntityType::KNIGHT,  3, true});
-                    clicked.setOwner((2));
-                    clicked.setType(TileType::OWNED);
-                }
-            }
-            return;
-        }
-
         if(!buying_ && !in_selection_ && clickedTile.hasEntity() && clickedTile.getEntity().getOwner() != current_player_){
             std::cout << "It's player "  << current_player_ << "'s turn" << std::endl;
             return;
