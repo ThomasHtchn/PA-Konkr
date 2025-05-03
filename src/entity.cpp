@@ -3,10 +3,10 @@
 #include <iostream>
 
 
-Entity::Entity(EntityType type, int power, bool moveable) : entity_type_(type), power_(power), moveable_(moveable) {}
+Entity::Entity(EntityType type, int power, bool moveable) : entity_type_(type), power_(power), moveable_(moveable), moved_(false) {}
 Entity::Entity(): entity_type_(EntityType::VILLAGER), power_(1), moveable_(true) {}
 
-Entity::Entity(int power, int ownerId) : power_(power), moveable_(true), player_id_(ownerId){
+Entity::Entity(int power, int ownerId) : power_(power), moveable_(true), player_id_(ownerId), moved_(false){
     switch(power){
         case 2:
             entity_type_ = EntityType::SPEARMAN;
@@ -42,6 +42,14 @@ Entity::Entity(EntityType type) : entity_type_(type), moved_(false){
             break;
         case EntityType::TOWER:
             power_ = 2;
+            moveable_ = false;
+            break;
+        case EntityType::BANDIT:
+            power_ = 0;
+            moveable_ = false;
+            break;
+        case EntityType::CAMP:
+            power_ = 1;
             moveable_ = false;
             break;
         default:

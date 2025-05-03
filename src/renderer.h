@@ -28,7 +28,7 @@ public:
     void displaySprite(Tile& tile, int x, int y);
     void loadIcons();
     void renderUI(const Player& player);
-    void drawText(std::string text, int x, int y);
+    void drawText(std::string text, int x, int y, int colorId);
     void initUiButtons();
     std::vector<SDL_Rect> getButtons() const;
 

@@ -155,9 +155,9 @@ void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
     // render the mesh
     SDL_RenderGeometry(
       sdl_renderer_,
-      /*texture=*/nullptr,
-      V, 7,   // 7 verts
-      idx, 18 // 18 indices
+    nullptr,    //texture
+      V, 7,     // 7 verts
+      idx, 18   // 18 indices
     );
 }
 
@@ -211,8 +211,14 @@ void Renderer::displaySprite(Tile& tile, int x, int y){
     }
 }
 
-void Renderer::drawText(std::string text, int x, int y){
-    SDL_Color text_color = {255, 255, 255};  // white
+void Renderer::drawText(std::string text, int x, int y, int colorId){
+    SDL_Color text_color;
+    if(colorId == 0)
+        text_color = {255, 0, 0, 255};
+    else if(colorId == 1)
+        text_color = {0, 0, 255, 255};
+    else
+        text_color = {255, 255, 255};  // white
     SDL_Surface* text_surface = TTF_RenderText_Solid(font_, text.c_str(), text_color);
     SDL_Texture* text_texture = SDL_CreateTextureFromSurface(sdl_renderer_, text_surface);
 
@@ -240,29 +246,40 @@ void Renderer::initUiButtons(){
 void Renderer::renderUI(const Player& player){
     // Draw text: Money
     int cost_offset = 40;
-    int money_pos_y = screen_height_ - 85;
+    int info_pos_y = screen_height_ - 85;
 
+    std::string player_color;
+    switch(player.getId()){
+        case 0:
+            player_color = "Red"; break;
+        case 1:
+            player_color = "Blue"; break;
+        default:
+            player_color = "Yellow"; break;
+    }
+    std::string turn_text = player_color + " player's turn";
     std::string money_text = "Money: " + std::to_string(player.getMoney());
-    drawText(money_text, 10, money_pos_y); // Display player money
+    drawText(turn_text, 10, info_pos_y, player.getId());
+    drawText(money_text, 10, info_pos_y + 25, player.getId()); // Display player money
 
     SDL_RenderCopy(sdl_renderer_, textures_[EntityType::VILLAGER], nullptr, &ui_buttons_[0]);
-    drawText("10", ui_buttons_[0].x, ui_buttons_[0].y + cost_offset);
+    drawText("10", ui_buttons_[0].x, ui_buttons_[0].y + cost_offset, -1);
 
     SDL_RenderCopy(sdl_renderer_, textures_[EntityType::SPEARMAN], nullptr, &ui_buttons_[1]);
-    drawText("20", ui_buttons_[1].x, ui_buttons_[1].y + cost_offset);
+    drawText("20", ui_buttons_[1].x, ui_buttons_[1].y + cost_offset, -1);
     
     SDL_RenderCopy(sdl_renderer_, textures_[EntityType::KNIGHT], nullptr, &ui_buttons_[2]);
-    drawText("40", ui_buttons_[2].x, ui_buttons_[2].y + cost_offset);
+    drawText("40", ui_buttons_[2].x, ui_buttons_[2].y + cost_offset, -1);
     
     SDL_RenderCopy(sdl_renderer_, textures_[EntityType::SUPERKNIGHT], nullptr, &ui_buttons_[3]);
-    drawText("80", ui_buttons_[3].x, ui_buttons_[3].y + cost_offset);
+    drawText("80", ui_buttons_[3].x, ui_buttons_[3].y + cost_offset, -1);
     
     SDL_RenderCopy(sdl_renderer_, textures_[EntityType::TOWER], nullptr, &ui_buttons_[4]);
-    drawText("20", ui_buttons_[4].x, ui_buttons_[4].y + cost_offset);
+    drawText("20", ui_buttons_[4].x, ui_buttons_[4].y + cost_offset, -1);
 
     SDL_SetRenderDrawColor(sdl_renderer_, 100, 100, 255, 255);
     SDL_RenderFillRect(sdl_renderer_, &ui_buttons_[5]);
-    drawText("End turn", ui_buttons_[5].x + 10, ui_buttons_[5].y + 10);
+    drawText("End turn", ui_buttons_[5].x + 10, ui_buttons_[5].y + 10, -1);
 }
 
 
