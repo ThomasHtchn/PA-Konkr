@@ -282,8 +282,18 @@ void Renderer::renderUI(const Player& player){
     drawText("End turn", ui_buttons_[5].x + 10, ui_buttons_[5].y + 10, -1);
 }
 
+void Renderer::displayWinner(const Player& player){
+    std::string player_color;
+    switch(player.getId()){
+        case 0: player_color = "Red"; break;
+        case 1: player_color = "Blue"; break;
+        default: player_color = "Yellow"; break;
+    }
+    std::string win_text = player_color + " player won!";
+    drawText(win_text, 100, 100, player.getId());
+}
 
-void Renderer::render(Map& map, const Player& currentPlayer){
+void Renderer::render(Map& map, const Player& currentPlayer, bool end){
     clear();
 
     for(auto& [coord, tile] : map.getTiles()){
@@ -298,6 +308,10 @@ void Renderer::render(Map& map, const Player& currentPlayer){
     SDL_RenderFillRect(sdl_renderer_, &menu_bar);
 
     renderUI(currentPlayer);
+
+    if(end){
+        displayWinner(currentPlayer);
+    }
 
     present();
 }

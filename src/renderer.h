@@ -17,7 +17,7 @@ public:
     ~Renderer();
 
     bool init();
-    void render(Map& map, const Player& currentPlayer);
+    void render(Map& map, const Player& currentPlayer, bool end);
     void clear();
     void present();
     void cleanup();
@@ -31,6 +31,7 @@ public:
     void drawText(std::string text, int x, int y, int colorId);
     void initUiButtons();
     std::vector<SDL_Rect> getButtons() const;
+    void displayWinner(const Player& player);
 
 private:
     SDL_Window* window_;

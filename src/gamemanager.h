@@ -43,13 +43,15 @@ public:
     void debitPlayer(Player& player, EntityType type);
     void mutinateTroups(Player& player);
     void checkTilesConnexion(int playerId);
-
+    void moveBandits();
+    void checkWin(TileType tileCaptured);
 
     Map map_;
     Renderer renderer_;
     EventHandler event_handler_;
     SDL_Event event_;
     bool running_;
+    bool player_won_;
 
     std::vector<Player> players_;
     int current_player_;

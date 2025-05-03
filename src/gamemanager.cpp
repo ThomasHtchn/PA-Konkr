@@ -1,6 +1,9 @@
 #include "gamemanager.h"
 #include <iostream>
 #include <queue>
+#include <random>
+#include <ctime>
+#include <vector>
 
 GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false),  current_player_(0), buying_(false){
     event_handler_.setMouseClickCallback([this](int x, int y) { onMouseClick(x, y); });
@@ -22,14 +25,26 @@ void GameManager::run() {
     initializePlayers(map_.getNumPlayers());
 
     running_ = true;
+    player_won_ = false;
 
-    while (running_) {
+    while (running_ && !player_won_) {
         while (SDL_PollEvent(&event_)) {
             running_ = event_handler_.handleEvents(event_);
         }
 
-        renderer_.render(map_, getCurrentPlayer());
+        renderer_.render(map_, getCurrentPlayer(), false);
         SDL_Delay(16);  // 16ms
+    }
+    //std::cout << "Its the end" << std::endl;
+    while (running_) {
+        while (SDL_PollEvent(&event_)) {
+            if (event_.type == SDL_QUIT) {
+                running_ = false;
+            }
+        }
+    
+        renderer_.render(map_, getCurrentPlayer(), true);
+        SDL_Delay(16);
     }
     //renderer_.cleanup();
 }
@@ -160,6 +175,7 @@ bool GameManager::canCaptureWith(Tile tile, Entity entity){
 }
 
 void GameManager::captureTile(Tile& destinationTile, Tile& originTile){
+    TileType typeOfCapturedTile = destinationTile.getType();
     destinationTile.setEntity(originTile.getEntity());
     originTile.removeEntity();
     in_selection_ = false;
@@ -168,6 +184,7 @@ void GameManager::captureTile(Tile& destinationTile, Tile& originTile){
     destinationTile.getEntity().setMoved(true);
 
     checkTilesConnexion((originTile.getOwner() + 1)%players_.size());
+    checkWin(typeOfCapturedTile);
 }
 
 bool GameManager::canMergeUnit(Tile destinationTile, Tile originTile){
@@ -187,6 +204,7 @@ void GameManager::mergeUnit(Tile& destinationTile, Tile& originTile){
     destinationTile.setType(TileType::OWNED);
 }
 void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
+    TileType typeOfCapturedTile = destinationTile.getType();
     entity.setMoved(true);
     destinationTile.setEntity(entity);
     destinationTile.setOwner(entity.getOwner());
@@ -194,6 +212,7 @@ void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
     debitPlayer(getCurrentPlayer(), entity.getType());
 
     checkTilesConnexion((entity.getOwner() + 1)%players_.size());
+    checkWin(typeOfCapturedTile);
 }
 void GameManager::mergeNewUnit(Tile& destinationTile){
     destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, destinationTile.getOwner()});
@@ -489,6 +508,32 @@ Player& GameManager::getCurrentPlayer(){
     return players_[current_player_];
 }
 
+void GameManager::moveBandits(){
+    std::srand(std::time(nullptr));
+
+    for (auto& [coord, tile] : map_.getTiles()) {
+        if (tile.hasEntity() && tile.getEntity().getType() == EntityType::BANDIT) {
+            auto neighbors = map_.getNeighbors(coord.first, coord.second);
+
+            std::vector<Tile*> validMoves;
+            for (auto& neighbor : neighbors) {
+                if(!neighbor->hasEntity() && neighbor->getType() != TileType::FOREST){
+                    validMoves.push_back(neighbor);
+                }
+            }
+
+            if (!validMoves.empty()) {
+                //std::cout << "Can move bandit" << std::endl;
+                int index = std::rand() % validMoves.size();
+                Tile* targetTile = validMoves[index];
+
+                targetTile->setEntity(tile.getEntity());
+                tile.removeEntity();
+            }
+        }
+    }
+}
+
 void GameManager::endTurn() {
     current_player_ = ((current_player_ + 1) % players_.size());
     std::cout << "Player " << current_player_ << "'s turn!" << std::endl;
@@ -497,6 +542,13 @@ void GameManager::endTurn() {
     // End of round if it's first player turn
     if(current_player_ == 0){
         payPlayers();
+        moveBandits();
         resetUnitsMove();
     }
+}
+
+void GameManager::checkWin(TileType tileCaptured){
+    if(tileCaptured == TileType::TOWN)
+        player_won_ = true;
+    std::cout << "Player " << current_player_ << " wins!" << std::endl;
 }
