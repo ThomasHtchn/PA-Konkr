@@ -1,5 +1,6 @@
 #include "gamemanager.h"
 #include <iostream>
+#include <queue>
 
 GameManager::GameManager() : renderer_(800, 600), map_(), event_handler_(), event_(), running_(false), in_selection_(false),  current_player_(0), buying_(false){
     event_handler_.setMouseClickCallback([this](int x, int y) { onMouseClick(x, y); });
@@ -165,6 +166,8 @@ void GameManager::captureTile(Tile& destinationTile, Tile& originTile){
     destinationTile.setOwner(originTile.getOwner());
     destinationTile.setType(TileType::OWNED);
     destinationTile.getEntity().setMoved(true);
+
+    checkTilesConnexion((originTile.getOwner() + 1)%players_.size());
 }
 
 bool GameManager::canMergeUnit(Tile destinationTile, Tile originTile){
@@ -189,6 +192,8 @@ void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
     destinationTile.setOwner(entity.getOwner());
     destinationTile.setType(TileType::OWNED);
     debitPlayer(getCurrentPlayer(), entity.getType());
+
+    checkTilesConnexion((entity.getOwner() + 1)%players_.size());
 }
 void GameManager::mergeNewUnit(Tile& destinationTile){
     destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, destinationTile.getOwner()});
@@ -253,6 +258,42 @@ void GameManager::resetUnitsMove(){
             tile.getEntity().setMoved(false);
         }
     }
+}
+
+void GameManager::checkTilesConnexion(int playerId){
+    std::set<std::pair<int, int>> connected_tiles;
+    std::queue<std::pair<int, int>> to_visit;
+
+    // Start player town
+    for (const auto& [coord, tile] : map_.getTiles()) {
+    if (tile.getOwner() == playerId && tile.getType() == TileType::TOWN) {
+        to_visit.push(coord);
+        connected_tiles.insert(coord);
+        break;
+    }
+    }
+    // BFS search
+    while (!to_visit.empty()) {
+        auto [q, r] = to_visit.front(); to_visit.pop();
+
+        for (Tile* neighbor : map_.getNeighbors(q, r)) {
+            std::pair<int, int> neighbor_coord = {neighbor->getQ(), neighbor->getR()};
+            if (neighbor->getOwner() == playerId && !connected_tiles.count(neighbor_coord)) {
+                connected_tiles.insert(neighbor_coord);
+                to_visit.push(neighbor_coord);
+            }
+        }
+    }
+    for (auto& [coord, tile] : map_.getTiles()) {
+        if (tile.getOwner() == playerId && !connected_tiles.count(coord)) {
+            tile.setOwner(-1); // set Neutral
+            tile.setType(TileType::UNOWNED);
+            if (tile.hasEntity()) {
+                tile.setEntity(Entity(EntityType::BANDIT)); 
+            }
+        }
+    }
+
 }
 
 void GameManager::onMouseClick(int x, int y){

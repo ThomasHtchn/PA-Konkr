@@ -42,6 +42,7 @@ public:
     void resetUnitsMove();
     void debitPlayer(Player& player, EntityType type);
     void mutinateTroups(Player& player);
+    void checkTilesConnexion(int playerId);
 
 
     Map map_;
