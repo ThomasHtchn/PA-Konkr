@@ -1,6 +1,6 @@
 # PA-Konkr
 ```
-Membre du groupe:
+Membres du groupe:
 Seyedali Hashemi
 Thomas Hitchon
 ```
