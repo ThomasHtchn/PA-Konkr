@@ -283,7 +283,7 @@ void GameManager::checkTilesConnexion(int playerId){
     std::set<std::pair<int, int>> connected_tiles;
     std::queue<std::pair<int, int>> to_visit;
 
-    // Start player town
+    // find player town
     for (const auto& [coord, tile] : map_.getTiles()) {
     if (tile.getOwner() == playerId && tile.getType() == TileType::TOWN) {
         to_visit.push(coord);
@@ -291,7 +291,7 @@ void GameManager::checkTilesConnexion(int playerId){
         break;
     }
     }
-    // BFS search
+    // searching for a town
     while (!to_visit.empty()) {
         auto [q, r] = to_visit.front(); to_visit.pop();
 
@@ -305,7 +305,7 @@ void GameManager::checkTilesConnexion(int playerId){
     }
     for (auto& [coord, tile] : map_.getTiles()) {
         if (tile.getOwner() == playerId && !connected_tiles.count(coord)) {
-            tile.setOwner(-1); // set Neutral
+            tile.setOwner(-1); // set unowned
             tile.setType(TileType::UNOWNED);
             if (tile.hasEntity()) {
                 tile.setEntity(Entity(EntityType::BANDIT)); 

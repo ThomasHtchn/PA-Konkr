@@ -26,7 +26,7 @@ bool EventHandler::handleEvents(SDL_Event &e){
 
         case SDL_MOUSEBUTTONDOWN: {
             if (e.button.button == SDL_BUTTON_LEFT) {
-                // Left click, process the mouse position
+                // left click, process the mouse position
                 int mouseX = e.button.x;
                 int mouseY = e.button.y;
                 mouse_click_callback_(mouseX, mouseY);
@@ -35,7 +35,7 @@ bool EventHandler::handleEvents(SDL_Event &e){
         }
 
         case SDL_KEYDOWN: {
-            // Process keypress events    
+            // process keypress events    
             SDL_Keycode key = e.key.keysym.sym;
             key_press_callback_(key);
             break;

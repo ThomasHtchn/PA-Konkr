@@ -116,7 +116,7 @@ void Renderer::drawHexagon(int cx, int cy, int size, SDL_Color color){
     SDL_SetRenderDrawColor(sdl_renderer_, color.r, color.g, color.b, color.a);
 
     for (int i = 0; i < 6; ++i) {
-        float angle_deg = 60.0f * i - 30.0f;  // Pointy top starts at -30°
+        float angle_deg = 60.0f * i - 30.0f;
         float angle_rad = M_PI / 180.0f * angle_deg;
         int x1 = cx + size * std::cos(angle_rad);
         int y1 = cy + size * std::sin(angle_rad);
@@ -153,12 +153,7 @@ void Renderer::drawFilledHexagon(int cx, int cy, int size, SDL_Color col){
     }
 
     // render the mesh
-    SDL_RenderGeometry(
-      sdl_renderer_,
-    nullptr,    //texture
-      V, 7,     // 7 verts
-      idx, 18   // 18 indices
-    );
+    SDL_RenderGeometry(sdl_renderer_, nullptr, V, 7, idx, 18);
 }
 
 // Return the color the tile should have
