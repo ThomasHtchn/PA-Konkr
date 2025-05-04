@@ -158,6 +158,9 @@ bool GameManager::canMoveThere(Tile& destinationTile, int playerId){
 }
 
 bool GameManager::canCaptureWith(Tile tile, Entity entity){
+    // super knight can capture anything
+    if(entity.getPower() == 4)
+        return true;
     if(tile.getType() == TileType::FOREST)
         return false;
     if(tile.getOwner() == -1)
