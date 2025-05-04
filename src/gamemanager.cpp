@@ -18,10 +18,10 @@ void GameManager::initializePlayers(int numPlayers) {
     }
 }
 
-void GameManager::run() {
+void GameManager::run(std::string mapPath) {
     if (!renderer_.init()) return;
 
-    map_.loadFromASCII("../assets/maps/mapvillager.txt");
+    map_.loadFromASCII(mapPath);
     initializePlayers(map_.getNumPlayers());
 
     running_ = true;
@@ -215,8 +215,8 @@ void GameManager::placeNewUnit(Tile& destinationTile, Entity entity){
     checkWin(typeOfCapturedTile);
 }
 void GameManager::mergeNewUnit(Tile& destinationTile){
-    destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, destinationTile.getOwner()});
     debitPlayer(getCurrentPlayer(), destinationTile.getEntity().getType());
+    destinationTile.setEntity(Entity{destinationTile.getEntity().getPower()+1, destinationTile.getOwner()});
 }
 bool GameManager::canMergeWithNewUnit(Tile destinationTile, Entity entity){
     if(destinationTile.getOwner() == entity.getOwner()
@@ -262,6 +262,7 @@ void GameManager::payPlayers(){
                 }
             }
         }
+        std::cout << "count = " << count << std::endl;
         player.getPaid(count);
         if(player.getMoney() < 0){
             //Mutinate troups

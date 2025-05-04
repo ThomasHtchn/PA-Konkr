@@ -285,7 +285,7 @@ void Renderer::displayWinner(const Player& player){
         default: player_color = "Yellow"; break;
     }
     std::string win_text = player_color + " player won!";
-    drawText(win_text, 100, 100, player.getId());
+    drawText(win_text, 100, 50, player.getId());
 }
 
 void Renderer::render(Map& map, const Player& currentPlayer, bool end){
