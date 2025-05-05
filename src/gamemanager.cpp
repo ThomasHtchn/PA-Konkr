@@ -194,7 +194,7 @@ bool GameManager::canMergeUnit(Tile destinationTile, Tile originTile){
     if(destinationTile.getOwner() == originTile.getOwner()
     && destinationTile.hasEntity()
     && destinationTile.getEntity().getType() == originTile.getEntity().getType()
-    && (destinationTile.getQ() != originTile.getQ() || destinationTile.getR() != destinationTile.getR())
+    && (destinationTile.getQ() != originTile.getQ() || destinationTile.getR() != originTile.getR())
     )
         return true;
     else
